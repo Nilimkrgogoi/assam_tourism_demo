@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block title %}Events & Concerts - Official Festivals of Assam Tourism{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Header Section -->
+    <div class="text-center max-w-4xl mx-auto mb-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-amber-100 text-amber-900 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-guitar text-amber-700"></i> <span data-i18n="ev_eyebrow">Official Assam Tourism Calendar • Live Concerts & Cultural Galas</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-stone-900 tracking-tight" data-i18n="ev_title">
+            Events & Concerts Organized by Assam Tourism
+        </h1>
+        <p class="text-sm sm:text-base text-stone-600 mt-2 max-w-2xl mx-auto" data-i18n="ev_desc">
+            Experience electrifying open-air rock & folk concerts, world-record Bihu dance galas, serene river music festivals, and tea heritage celebrations organized across Assam.
+        </p>
+
+        <!-- Quick Summary Metrics -->
+        <div class="flex flex-wrap justify-center items-center gap-6 mt-6 pt-4 border-t border-stone-200 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center font-black">8</span>
+                <div class="text-left">
+                    <div class="font-bold text-stone-900" data-i18n="ev_stat_festivals">Major State Festivals</div>
+                    <div class="text-[11px] text-stone-500" data-i18n="ev_stat_festivals_sub">Curated by ATDC & Tourism Dept</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-black">
+                    <i class="fa-solid fa-music text-xs"></i>
+                </span>
+                <div class="text-left">
+                    <div class="font-bold text-stone-900" data-i18n="ev_stat_concerts">Live Concerts & Artists</div>
+                    <div class="text-[11px] text-stone-500" data-i18n="ev_stat_concerts_sub">Papon, Zubeen Garg & Folk Troupes</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-sky-700 text-white flex items-center justify-center font-black">
+                    <i class="fa-solid fa-ticket text-xs"></i>
+                </span>
+                <div class="text-left">
+                    <div class="font-bold text-stone-900" data-i18n="ev_stat_free">Free Public Entry</div>
+                    <div class="text-[11px] text-stone-500" data-i18n="ev_stat_free_sub">Open to All Tourists & Citizens</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Flagship Concert Spotlight Banner -->
+    <div class="bg-gradient-to-r from-emerald-950 via-stone-900 to-emerald-900 rounded-3xl p-6 sm:p-10 text-white mb-12 shadow-xl border border-emerald-800 relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 opacity-10 text-white pointer-events-none">
+            <i class="fa-solid fa-guitar text-[220px]"></i>
+        </div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="px-3 py-1 bg-amber-500 text-stone-950 text-xs font-black rounded-full uppercase tracking-wider">
+                        ★ Flagship Headline Event
+                    </span>
+                    <span class="px-3 py-1 bg-white/10 text-emerald-300 text-xs font-semibold rounded-full backdrop-blur-sm">
+                        <i class="fa-solid fa-calendar-days mr-1"></i> April 13 – 16, 2026
+                    </span>
+                    <span class="px-3 py-1 bg-white/10 text-stone-300 text-xs font-semibold rounded-full backdrop-blur-sm">
+                        <i class="fa-solid fa-location-dot mr-1"></i> Guwahati (Kamrup Metro)
+                    </span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight">
+                    Rongali Bihu Mega Cultural Extravaganza & Live Concerts
+                </h2>
+
+                <p class="text-xs sm:text-sm text-stone-300 font-light leading-relaxed">
+                    Assam's biggest annual spring music celebration organized by the Assam Tourism Development Corporation (ATDC). Featuring world-record 10,000-dancer Bihu performances, nightly open-air headline rock & folk concerts by Papon and Zubeen Garg, indigenous food pavilions, and textile fashion runways.
+                </p>
+
+                <div class="flex flex-wrap gap-2 text-xs pt-1">
+                    <span class="px-2.5 py-1 bg-emerald-800/80 rounded-lg border border-emerald-600 font-bold text-emerald-200">
+                        <i class="fa-solid fa-microphone mr-1"></i> Papon & The East India Company
+                    </span>
+                    <span class="px-2.5 py-1 bg-emerald-800/80 rounded-lg border border-emerald-600 font-bold text-emerald-200">
+                        <i class="fa-solid fa-guitar mr-1"></i> Zubeen Garg Live
+                    </span>
+                    <span class="px-2.5 py-1 bg-emerald-800/80 rounded-lg border border-emerald-600 font-bold text-emerald-200">
+                        <i class="fa-solid fa-utensils mr-1"></i> 50+ Ethnic Food Stalls
+                    </span>
+                </div>
+
+                <div class="pt-3 flex flex-wrap gap-3">
+                    <button onclick="openRsvpModal(1, 'Rongali Bihu Mega Cultural Extravaganza & Live Concerts')" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs rounded-xl transition shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-ticket"></i> Get Free Entry Pass / VIP Pass
+                    </button>
+                    <a href="/properties?district_id=20" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs rounded-xl transition border border-white/20 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bed"></i> Book Stays in Guwahati
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div class="rounded-2xl overflow-hidden border-2 border-emerald-700/60 shadow-2xl relative group">
+                    <img src="/static/images/bihu_dance.jpg" alt="Rongali Bihu Festival" class="w-full h-72 object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-4 right-4">
+                        <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">Venue</div>
+                        <div class="text-sm font-bold text-white">Sarusajai Stadium & Khanapara Grounds</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="bg-white rounded-2xl p-4 sm:p-6 border border-stone-200 shadow-sm mb-8 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
+            <!-- Search Keyword -->
+            <div class="md:col-span-6">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">
+                    <i class="fa-solid fa-search text-emerald-600 mr-1"></i> Search Events, Concerts, or Artists
+                </label>
+                <div class="relative">
+                    <i class="fa-solid fa-search absolute left-3.5 top-3 text-stone-400"></i>
+                    <input type="text" id="event-search-input" placeholder="Search (e.g. Concert, Papon, Falcon, Brahmaputra, Jazz)..." class="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                </div>
+            </div>
+
+            <!-- District Filter -->
+            <div class="md:col-span-4">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">
+                    <i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i> Filter by District
+                </label>
+                <select id="event-district-select" class="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-sm font-bold text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none cursor-pointer" style="color: #1c1917 !important; background-color: #ffffff !important;">
+                    <option value="" style="color: #1c1917 !important; background-color: #ffffff !important;">All Assam Event Venues</option>
+                    <!-- Populated via script -->
+                </select>
+            </div>
+
+            <!-- Reset Button -->
+            <div class="md:col-span-2 pt-5">
+                <button onclick="resetEventFilters()" class="w-full py-2.5 px-3 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 border border-stone-300">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+            </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="pt-2 border-t border-stone-100">
+            <span class="block text-[11px] font-bold text-stone-500 uppercase mb-2">Filter By Event Category:</span>
+            <div class="flex flex-wrap gap-2 text-xs" id="event-category-pills">
+                <button onclick="setEventCategory('all')" class="event-cat-pill active px-3.5 py-1.5 rounded-lg border border-emerald-700 bg-emerald-700 text-white font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-calendar-check"></i> All Events (8)
+                </button>
+                <button onclick="setEventCategory('concert')" class="event-cat-pill px-3.5 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-guitar text-amber-600"></i> Music & Concerts
+                </button>
+                <button onclick="setEventCategory('culture')" class="event-cat-pill px-3.5 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-masks-theater text-rose-600"></i> Cultural & Folk Galas
+                </button>
+                <button onclick="setEventCategory('eco')" class="event-cat-pill px-3.5 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-mountain-sun text-emerald-600"></i> Rainforest & Eco Festivals
+                </button>
+                <button onclick="setEventCategory('tea')" class="event-cat-pill px-3.5 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-leaf text-green-600"></i> Tea & Planters' Festivals
+                </button>
+                <button onclick="setEventCategory('wildlife')" class="event-cat-pill px-3.5 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-paw text-stone-700"></i> Wildlife Celebrations
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="events-grid-container">
+        <!-- Rendered dynamically via JS -->
+    </div>
+
+</div>
+
+<!-- Event Details & RSVP Modal -->
+<div id="event-rsvp-modal" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-stone-200 relative animate-fade-in max-h-[90vh] flex flex-col">
+        <!-- Close Button -->
+        <button onclick="closeRsvpModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-stone-900/70 hover:bg-stone-900 text-white flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="overflow-y-auto p-6 space-y-4">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-[11px] font-bold uppercase tracking-wider">
+                <i class="fa-solid fa-certificate"></i> Official Assam Tourism Event
+            </div>
+            
+            <h3 id="modal-event-title" class="text-xl sm:text-2xl font-black text-stone-900 leading-tight">
+                Event Title
+            </h3>
+
+            <div class="bg-stone-50 rounded-2xl p-4 border border-stone-200 text-xs space-y-2">
+                <div class="flex items-center gap-2 text-stone-700">
+                    <i class="fa-regular fa-calendar text-emerald-700 w-4"></i>
+                    <span id="modal-event-dates" class="font-bold">Event Dates</span>
+                </div>
+                <div class="flex items-center gap-2 text-stone-700">
+                    <i class="fa-solid fa-location-dot text-emerald-700 w-4"></i>
+                    <span id="modal-event-venue">Venue Details</span>
+                </div>
+                <div class="flex items-center gap-2 text-stone-700">
+                    <i class="fa-solid fa-ticket text-emerald-700 w-4"></i>
+                    <span id="modal-event-ticket" class="font-bold text-emerald-800">Free Admission</span>
+                </div>
+            </div>
+
+            <!-- RSVP Form -->
+            <form id="event-rsvp-form" onsubmit="handleRsvpSubmit(event)" class="space-y-3 pt-2">
+                <h4 class="text-xs font-bold text-stone-800 uppercase tracking-wider">
+                    Register for Event Pass / Tourist Entry
+                </h4>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-stone-600 uppercase mb-1">Your Full Name</label>
+                        <input type="text" id="rsvp-name" required placeholder="e.g. Rahul Sharma" class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-stone-600 uppercase mb-1">Phone Number</label>
+                        <input type="tel" id="rsvp-phone" required placeholder="e.g. 9876543210" class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-stone-600 uppercase mb-1">Email Address</label>
+                    <input type="email" id="rsvp-email" required placeholder="e.g. traveler@example.com" class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-lg text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-stone-600 uppercase mb-1">Number of Attendees</label>
+                        <select id="rsvp-guests" class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="1">1 Person (Solo)</option>
+                            <option value="2">2 Persons</option>
+                            <option value="3">3 Persons</option>
+                            <option value="4">4 Persons</option>
+                            <option value="5">5+ Persons (Group)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-stone-600 uppercase mb-1">Pass Category</label>
+                        <select id="rsvp-type" class="w-full px-3 py-2 bg-stone-50 border border-stone-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="general">General Free Entry Pass</option>
+                            <option value="vip">VIP Front Stage Pass</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="rsvp-feedback" class="text-xs font-semibold text-emerald-800 p-3 bg-emerald-50 rounded-xl hidden border border-emerald-200">
+                    <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Pass Confirmed! We have sent your digital QR pass to your registered email.
+                </div>
+
+                <div class="pt-2 flex justify-between items-center gap-3">
+                    <button type="button" onclick="closeRsvpModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold rounded-xl transition">
+                        Cancel
+                    </button>
+                    <button type="submit" id="rsvp-submit-btn" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-ticket"></i> Confirm Registration
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let allEvents = [];
+    let allDistricts = [];
+    let currentCategory = 'all';
+
+    async function loadEventsData() {
+        try {
+            // Load districts
+            const distRes = await fetch('/api/public/districts');
+            allDistricts = await distRes.json();
+            populateDistrictsFilter(allDistricts);
+
+            // Load events
+            const eventRes = await fetch('/api/public/events');
+            allEvents = await eventRes.json();
+            renderEventsGrid();
+        } catch(e) {
+            console.error("Failed to load events", e);
+        }
+    }
+
+    function populateDistrictsFilter(districts) {
+        const select = document.getElementById('event-district-select');
+        districts.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = `${d.name} (${d.headquarters || 'Assam'})`;
+            opt.style.color = '#1c1917';
+            opt.style.backgroundColor = '#ffffff';
+            select.appendChild(opt);
+        });
+
+        select.addEventListener('change', renderEventsGrid);
+        document.getElementById('event-search-input').addEventListener('input', renderEventsGrid);
+    }
+
+    function setEventCategory(cat) {
+        currentCategory = cat;
+        document.querySelectorAll('.event-cat-pill').forEach(btn => {
+            btn.className = "event-cat-pill px-3.5 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5";
+        });
+        event.currentTarget.className = "event-cat-pill active px-3.5 py-1.5 rounded-lg border border-emerald-700 bg-emerald-700 text-white font-bold transition flex items-center gap-1.5";
+        renderEventsGrid();
+    }
+
+    function resetEventFilters() {
+        currentCategory = 'all';
+        document.getElementById('event-search-input').value = '';
+        document.getElementById('event-district-select').value = '';
+        document.querySelectorAll('.event-cat-pill').forEach((btn, idx) => {
+            if (idx === 0) {
+                btn.className = "event-cat-pill active px-3.5 py-1.5 rounded-lg border border-emerald-700 bg-emerald-700 text-white font-bold transition flex items-center gap-1.5";
+            } else {
+                btn.className = "event-cat-pill px-3.5 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5";
+            }
+        });
+        renderEventsGrid();
+    }
+
+    function getFilteredEvents() {
+        const q = document.getElementById('event-search-input').value.toLowerCase().trim();
+        const distId = document.getElementById('event-district-select').value;
+
+        return allEvents.filter(e => {
+            const matchCat = currentCategory === 'all' || e.category_code === currentCategory;
+            const matchDist = !distId || e.district_id == distId;
+            const matchQ = !q ||
+                e.title.toLowerCase().includes(q) ||
+                e.venue.toLowerCase().includes(q) ||
+                e.district_name.toLowerCase().includes(q) ||
+                e.description.toLowerCase().includes(q) ||
+                (e.artists && e.artists.some(a => a.toLowerCase().includes(q)));
+            return matchCat && matchDist && matchQ;
+        });
+    }
+
+    function renderEventsGrid() {
+        const grid = document.getElementById('events-grid-container');
+        const events = getFilteredEvents();
+
+        if (events.length === 0) {
+            grid.innerHTML = `
+                <div class="col-span-3 text-center py-16 bg-white rounded-3xl border border-stone-200 p-8">
+                    <div class="w-14 h-14 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center text-xl mx-auto mb-3">
+                        <i class="fa-solid fa-guitar"></i>
+                    </div>
+                    <h3 class="font-extrabold text-stone-900 text-base mb-1">No events match the selected filters</h3>
+                    <p class="text-xs text-stone-500 mb-4">Try clearing your search query or selecting a different district.</p>
+                    <button onclick="resetEventFilters()" class="px-4 py-2 bg-emerald-700 text-white rounded-xl text-xs font-bold transition">Reset Filters</button>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = events.map(e => {
+            const artistsHtml = e.artists ? e.artists.slice(0, 2).map(a => `
+                <span class="px-2 py-0.5 bg-stone-100 text-stone-700 rounded text-[10px] font-semibold">
+                    <i class="fa-solid fa-music text-[9px] text-amber-700 mr-1"></i>${a}
+                </span>
+            `).join('') : '';
+
+            return `
+                <div class="bg-white rounded-3xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+                    <div>
+                        <!-- Event Banner -->
+                        <div class="relative h-48 w-full overflow-hidden bg-stone-100">
+                            <img src="${e.image_url}" alt="${e.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            
+                            <!-- Date Badge -->
+                            <div class="absolute top-3 left-3 bg-white/95 backdrop-blur-md rounded-xl p-1.5 px-2.5 text-center shadow-md border border-stone-200">
+                                <span class="block text-[10px] font-black uppercase text-amber-800 tracking-wider">${e.month}</span>
+                                <span class="block text-sm font-black text-stone-900 leading-tight">${e.day}</span>
+                            </div>
+
+                            <!-- Category Badge -->
+                            <div class="absolute top-3 right-3">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-stone-950/80 text-white backdrop-blur-sm">
+                                    ${e.category.split('&')[0]}
+                                </span>
+                            </div>
+
+                            <div class="absolute bottom-3 left-3">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-950/90 text-emerald-300 backdrop-blur-sm">
+                                    <i class="fa-solid fa-location-dot mr-1"></i>${e.district_name}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Body -->
+                        <div class="p-5">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 mb-1 flex items-center gap-1">
+                                <i class="fa-solid fa-certificate text-[9px]"></i> ${e.organizer}
+                            </div>
+                            <h3 class="font-extrabold text-base text-stone-900 mb-2 leading-snug group-hover:text-emerald-800 transition">
+                                ${e.title}
+                            </h3>
+                            <p class="text-xs text-stone-600 line-clamp-3 mb-3 leading-relaxed">
+                                ${e.description}
+                            </p>
+
+                            <!-- Venue & Schedule -->
+                            <div class="bg-stone-50 rounded-xl p-3 border border-stone-100 text-xs text-stone-600 space-y-1 mb-3">
+                                <div class="flex items-center gap-1.5 text-[11px] font-medium truncate">
+                                    <i class="fa-solid fa-map-pin text-stone-400"></i> ${e.venue}
+                                </div>
+                                <div class="flex items-center gap-1.5 text-[10px] text-stone-500">
+                                    <i class="fa-solid fa-clock text-stone-400"></i> ${e.schedule}
+                                </div>
+                            </div>
+
+                            <!-- Artists Chips -->
+                            ${artistsHtml ? `<div class="flex flex-wrap gap-1.5 mb-2">${artistsHtml}</div>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Footer Actions -->
+                    <div class="p-5 pt-0 border-t border-stone-100 flex items-center justify-between gap-2 mt-2">
+                        <div>
+                            <span class="text-[10px] text-stone-400 block">Admission</span>
+                            <span class="text-xs font-bold text-stone-900">${e.ticket_price}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <a href="/properties?district_id=${e.district_id}" class="px-2.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold rounded-lg transition" title="Find Stays Nearby">
+                                Stays
+                            </a>
+                            <button onclick="openRsvpModal(${e.id}, '${e.title.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg transition shadow-sm">
+                                Register Pass
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function openRsvpModal(eventId, title) {
+        const ev = allEvents.find(e => e.id === eventId);
+        document.getElementById('modal-event-title').textContent = title;
+        if (ev) {
+            document.getElementById('modal-event-dates').textContent = ev.dates;
+            document.getElementById('modal-event-venue').textContent = ev.venue;
+            document.getElementById('modal-event-ticket').textContent = ev.ticket_price;
+        }
+        document.getElementById('rsvp-feedback').classList.add('hidden');
+        document.getElementById('event-rsvp-form').reset();
+        document.getElementById('event-rsvp-modal').classList.remove('hidden');
+    }
+
+    function closeRsvpModal() {
+        document.getElementById('event-rsvp-modal').classList.add('hidden');
+    }
+
+    function handleRsvpSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('rsvp-submit-btn');
+        btn.disabled = true;
+        btn.textContent = "Generating Pass...";
+
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-ticket"></i> Confirm Registration';
+            document.getElementById('rsvp-feedback').classList.remove('hidden');
+        }, 600);
+    }
+
+    document.getElementById('event-rsvp-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeRsvpModal();
+    });
+
+    document.addEventListener('DOMContentLoaded', loadEventsData);
+</script>
+{% endblock %}

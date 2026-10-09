@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block title %}Assam Homestays & Stays - Approved Accommodations{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+        <div>
+            <span class="text-xs font-bold text-emerald-800 uppercase tracking-widest" data-i18n="prop_eyebrow">DTO Verified Stays</span>
+            <h1 class="text-3xl font-black text-stone-900" data-i18n="prop_title">Explore Assam Homestays & Resorts</h1>
+            <p class="text-xs text-stone-500 mt-1" data-i18n="prop_desc">Book licensed accommodations approved under the Assam Tourism Act 2024</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-lg text-xs font-bold">
+                <i class="fa-solid fa-shield-check"></i> <span data-i18n="prop_stat_badge">100% Statutory Verification</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm mb-8 grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input type="text" id="prop-search-input" placeholder="Search by name, place..." data-i18n-placeholder="prop_search_ph" class="px-3.5 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+
+        <select id="prop-district-filter" class="px-3.5 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none" style="color: #1c1917 !important; background-color: #ffffff !important;">
+            <option value="" style="color: #1c1917 !important; background-color: #ffffff !important;" data-i18n="prop_opt_all_districts">All Assam Districts</option>
+        </select>
+
+        <select id="prop-theme-filter" class="px-3.5 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            <option value="" data-i18n="prop_opt_all_themes">All Themes</option>
+            <option value="wildlife" data-i18n="prop_opt_wildlife">Wildlife & Nature</option>
+            <option value="river" data-i18n="prop_opt_river">River & Majuli</option>
+            <option value="tea" data-i18n="prop_opt_tea">Tea Heritage</option>
+            <option value="culture" data-i18n="prop_opt_culture">Folk Culture & Village</option>
+        </select>
+
+        <button onclick="applyFilters()" class="py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-filter"></i> <span data-i18n="prop_btn_filter">Apply Filters</span>
+        </button>
+    </div>
+
+    <!-- Properties Grid -->
+    <div id="properties-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="col-span-3 text-center py-12 text-xs text-stone-400">
+            <i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Loading approved stays...
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Book Property -->
+<div id="book-prop-modal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-2xl p-6 shadow-2xl border border-stone-200">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
+            <div>
+                <span class="text-[10px] font-bold uppercase text-emerald-700 tracking-wider">Book Verified Stay</span>
+                <h3 class="text-base font-bold text-stone-900" id="book-prop-title">Reserve Homestay</h3>
+            </div>
+            <button onclick="closeBookPropModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <form id="book-prop-form" class="space-y-4">
+            <input type="hidden" id="book-prop-id">
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Check-in Date</label>
+                    <input type="date" id="book-checkin" required class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Check-out Date</label>
+                    <input type="date" id="book-checkout" required class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Number of Guests</label>
+                <input type="number" id="book-guests" value="2" min="1" max="10" required class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg">
+            </div>
+
+            <div class="p-3 bg-stone-50 rounded-xl text-xs space-y-1">
+                <div class="flex justify-between text-stone-600">
+                    <span>Base Rate:</span>
+                    <span id="book-rate-display" class="font-bold">₹ 2,500</span>
+                </div>
+                <div class="flex justify-between text-stone-900 font-bold border-t border-stone-200 pt-1">
+                    <span>Total (Est.):</span>
+                    <span id="book-total-display" class="text-emerald-800">₹ 2,500</span>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeBookPropModal()" class="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-lg">Cancel</button>
+                <button type="submit" id="book-submit-btn" class="px-5 py-2 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg shadow">
+                    Confirm Booking
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let allProperties = [];
+    let currentPropRate = 2500;
+
+    async function loadDistricts() {
+        try {
+            const res = await fetch('/api/public/districts');
+            if (res.ok) {
+                const list = await res.json();
+                const sel = document.getElementById('prop-district-filter');
+                list.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.textContent = `${d.name} (${d.headquarters || 'Assam'})`;
+                    opt.style.color = '#1c1917';
+                    opt.style.backgroundColor = '#ffffff';
+                    sel.appendChild(opt);
+                });
+            }
+        } catch(e) {}
+    }
+    loadDistricts();
+
+    async function fetchProperties() {
+        try {
+            const res = await fetch('/api/public/properties');
+            if (res.ok) {
+                allProperties = await res.json();
+                renderProperties(allProperties);
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+    fetchProperties();
+
+    function getHomestayImage(p) {
+        if (p.front_image_url && p.front_image_url.trim() && !p.front_image_url.includes('rhino.jpg') && !p.front_image_url.includes('Tea_gardens_of_Kaziranga')) {
+            return p.front_image_url;
+        }
+        const themeMap = {
+            'wildlife': '/static/images/homestay_kaziranga.jpg',
+            'culture': '/static/images/homestay_bamboo.jpg',
+            'tea': '/static/images/homestay_tea.jpg',
+            'river': '/static/images/homestay_river.jpg',
+            'hills': '/static/images/homestay_hills.jpg'
+        };
+        if (p.theme && themeMap[p.theme]) return themeMap[p.theme];
+        const homestayImages = [
+            '/static/images/homestay_bamboo.jpg',
+            '/static/images/homestay_tea.jpg',
+            '/static/images/homestay_river.jpg',
+            '/static/images/homestay_kaziranga.jpg',
+            '/static/images/homestay_hills.jpg'
+        ];
+        return homestayImages[p.id % homestayImages.length];
+    }
+
+    function renderProperties(props) {
+        const grid = document.getElementById('properties-grid');
+        if (props.length === 0) {
+            grid.innerHTML = '<div class="col-span-3 text-center py-12 text-xs text-stone-400">No approved homestays match the filters.</div>';
+            return;
+        }
+
+        grid.innerHTML = props.map(p => `
+            <div class="bg-white rounded-2xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <img src="${getHomestayImage(p)}" alt="${p.property_name}" class="h-48 w-full object-cover">
+                    <div class="p-5">
+                        <div class="flex items-center justify-between text-xs text-stone-500 mb-2">
+                            <span class="font-semibold text-emerald-800"><i class="fa-solid fa-location-dot"></i> ${p.district ? p.district.name : 'Assam'}</span>
+                            <span class="text-amber-600 font-bold"><i class="fa-solid fa-star"></i> ${p.rating} (${p.reviews_count} reviews)</span>
+                        </div>
+                        <h4 class="font-bold text-base text-stone-900 mb-1">${p.property_name}</h4>
+                        <p class="text-xs text-stone-600 mb-3 line-clamp-2">${p.property_description}</p>
+                        <div class="text-[11px] text-stone-500">Facilities: ${p.facilities}</div>
+                    </div>
+                </div>
+                <div class="p-5 pt-0 border-t border-stone-100 flex justify-between items-center mt-3">
+                    <div>
+                        <span class="text-[11px] text-stone-500">Per night from</span>
+                        <div class="font-bold text-stone-900 text-sm">₹ ${p.price_per_night.toLocaleString()}</div>
+                    </div>
+                    <button onclick="openBookPropModal(${p.id}, '${p.property_name.replace(/'/g, "\\'")}', ${p.price_per_night})" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition">
+                        Book Stay
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function applyFilters() {
+        const q = document.getElementById('prop-search-input').value.toLowerCase().trim();
+        const distId = document.getElementById('prop-district-filter').value;
+        const theme = document.getElementById('prop-theme-filter').value;
+
+        const filtered = allProperties.filter(p => {
+            const matchesQ = !q || p.property_name.toLowerCase().includes(q) || p.address.toLowerCase().includes(q);
+            const matchesDist = !distId || p.district_id == distId;
+            const matchesTheme = !theme || p.theme == theme;
+            return matchesQ && matchesDist && matchesTheme;
+        });
+
+        renderProperties(filtered);
+    }
+
+    function openBookPropModal(id, title, rate) {
+        document.getElementById('book-prop-id').value = id;
+        document.getElementById('book-prop-title').textContent = title;
+        currentPropRate = rate;
+        document.getElementById('book-rate-display').textContent = `₹ ${rate.toLocaleString()}`;
+        document.getElementById('book-total-display').textContent = `₹ ${rate.toLocaleString()}`;
+
+        // Default today & tomorrow
+        const today = new Date().toISOString().split('T')[0];
+        const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+        document.getElementById('book-checkin').value = today;
+        document.getElementById('book-checkout').value = tomorrow;
+
+        document.getElementById('book-prop-modal').classList.remove('hidden');
+    }
+
+    function closeBookPropModal() {
+        document.getElementById('book-prop-modal').classList.add('hidden');
+    }
+
+    document.getElementById('book-prop-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const propId = parseInt(document.getElementById('book-prop-id').value);
+        const checkin = document.getElementById('book-checkin').value;
+        const checkout = document.getElementById('book-checkout').value;
+        const guests = parseInt(document.getElementById('book-guests').value);
+        const btn = document.getElementById('book-submit-btn');
+
+        btn.disabled = true;
+        btn.textContent = 'Confirming Booking...';
+
+        try {
+            const res = await fetch('/api/bookings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    booking_type: 'property',
+                    service_id: propId,
+                    start_date: checkin,
+                    end_date: checkout,
+                    guests_count: guests
+                })
+            });
+
+            if (res.status === 401) {
+                alert('Please login or register to complete your booking.');
+                window.location.href = '/auth/login';
+                return;
+            }
+
+            const data = await res.json();
+            if (res.ok) {
+                alert(`Booking confirmed! Reference: ${data.booking_reference}. You can view it in your dashboard.`);
+                closeBookPropModal();
+                window.location.href = '/tourist/dashboard';
+            } else {
+                alert(data.detail || 'Booking failed.');
+            }
+        } catch(e) {
+            alert('Connection error.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Confirm Booking';
+        }
+    });
+</script>
+{% endblock %}

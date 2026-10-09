@@ -1,0 +1,1272 @@
+{% extends "base.html" %}
+
+{% block title %}Super Admin State Governance - Awesome Assam Tourism{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header Section -->
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-6 border-b border-stone-200 mb-8 gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-widest bg-red-800 text-white shadow-sm">
+                    DIRECTORATE OF TOURISM • STATE HQ
+                </span>
+                <span class="text-xs text-stone-500 font-semibold">Assam Tourism Act 2024</span>
+            </div>
+            <h1 class="text-3xl font-black text-stone-900 mt-1">Super Admin & Master Database Governance</h1>
+            <p class="text-xs text-stone-500 mt-1">
+                Centralized State-Level Administration across all 35 Districts, DTO Officer Desks, Public Registrations & Master Database.
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openAddDtoModal()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-user-plus text-sm"></i> Add DTO Officer Credentials
+            </button>
+            <a href="/dto/dashboard" class="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-stamp text-amber-400"></i> DTO Review Queue
+            </a>
+            <button onclick="switchTab('tab-db-explorer')" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-database text-indigo-700"></i> DB Explorer
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert Banner / Credentials Confirmation -->
+    <div id="credential-alert" class="hidden mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-900 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+            <div>
+                <span class="font-bold text-sm block" id="credential-alert-title">Credentials Provisioned Successfully</span>
+                <span id="credential-alert-body" class="text-stone-600">The officer can now log in using these official credentials.</span>
+            </div>
+        </div>
+        <button onclick="document.getElementById('credential-alert').classList.add('hidden')" class="text-emerald-700 hover:text-emerald-900 font-bold px-2 py-1">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <!-- State Stats KPI Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-8" id="admin-stats-grid">
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm text-center">
+            <div class="text-2xl font-black text-emerald-800" id="adm-districts">35</div>
+            <div class="text-[10px] text-stone-500 font-bold uppercase mt-0.5">Districts</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm text-center">
+            <div class="text-2xl font-black text-stone-900" id="adm-users">0</div>
+            <div class="text-[10px] text-stone-500 font-bold uppercase mt-0.5">Total Users</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm text-center">
+            <div class="text-2xl font-black text-indigo-800" id="adm-dtos">0</div>
+            <div class="text-[10px] text-stone-500 font-bold uppercase mt-0.5">DTO Officers</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm text-center">
+            <div class="text-2xl font-black text-amber-700" id="adm-props">0</div>
+            <div class="text-[10px] text-stone-500 font-bold uppercase mt-0.5">Homestays</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm text-center">
+            <div class="text-2xl font-black text-sky-700" id="adm-pkgs">0</div>
+            <div class="text-[10px] text-stone-500 font-bold uppercase mt-0.5">Packages</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm text-center">
+            <div class="text-2xl font-black text-purple-700" id="adm-bookings">0</div>
+            <div class="text-[10px] text-stone-500 font-bold uppercase mt-0.5">Bookings</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm text-center">
+            <div class="text-2xl font-black text-red-700" id="adm-grvs">0</div>
+            <div class="text-[10px] text-stone-500 font-bold uppercase mt-0.5">Grievances</div>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm text-center">
+            <div class="text-2xl font-black text-teal-700" id="adm-reviews">0</div>
+            <div class="text-[10px] text-stone-500 font-bold uppercase mt-0.5">Reviews</div>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex overflow-x-auto border-b border-stone-200 mb-6 gap-2 text-xs font-bold scrollbar-none">
+        <button onclick="switchTab('tab-dtos')" id="btn-tab-dtos" class="tab-btn py-3 px-4 border-b-2 border-emerald-700 text-emerald-800 flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-id-card-clip text-emerald-700"></i> DTO Officers & Desks <span id="badge-dtos" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-[10px]">0</span>
+        </button>
+        <button onclick="switchTab('tab-users')" id="btn-tab-users" class="tab-btn py-3 px-4 border-b-2 border-transparent text-stone-500 hover:text-stone-900 flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-users"></i> System Users <span id="badge-users" class="px-1.5 py-0.2 rounded-full bg-stone-100 text-[10px]">0</span>
+        </button>
+        <button onclick="switchTab('tab-properties')" id="btn-tab-properties" class="tab-btn py-3 px-4 border-b-2 border-transparent text-stone-500 hover:text-stone-900 flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-house-chimney"></i> Homestays <span id="badge-props" class="px-1.5 py-0.2 rounded-full bg-stone-100 text-[10px]">0</span>
+        </button>
+        <button onclick="switchTab('tab-packages')" id="btn-tab-packages" class="tab-btn py-3 px-4 border-b-2 border-transparent text-stone-500 hover:text-stone-900 flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-compass"></i> Guide Packages <span id="badge-pkgs" class="px-1.5 py-0.2 rounded-full bg-stone-100 text-[10px]">0</span>
+        </button>
+        <button onclick="switchTab('tab-bookings')" id="btn-tab-bookings" class="tab-btn py-3 px-4 border-b-2 border-transparent text-stone-500 hover:text-stone-900 flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-calendar-check"></i> Bookings <span id="badge-bookings" class="px-1.5 py-0.2 rounded-full bg-stone-100 text-[10px]">0</span>
+        </button>
+        <button onclick="switchTab('tab-grievances')" id="btn-tab-grievances" class="tab-btn py-3 px-4 border-b-2 border-transparent text-stone-500 hover:text-stone-900 flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-scale-balanced"></i> Grievances <span id="badge-grvs" class="px-1.5 py-0.2 rounded-full bg-stone-100 text-[10px]">0</span>
+        </button>
+        <button onclick="switchTab('tab-reviews')" id="btn-tab-reviews" class="tab-btn py-3 px-4 border-b-2 border-transparent text-stone-500 hover:text-stone-900 flex items-center gap-2 whitespace-nowrap">
+            <i class="fa-solid fa-star text-amber-500"></i> Reviews <span id="badge-reviews" class="px-1.5 py-0.2 rounded-full bg-stone-100 text-[10px]">0</span>
+        </button>
+        <button onclick="switchTab('tab-db-explorer')" id="btn-tab-db-explorer" class="tab-btn py-3 px-4 border-b-2 border-transparent text-stone-500 hover:text-indigo-900 flex items-center gap-2 whitespace-nowrap font-black">
+            <i class="fa-solid fa-database text-indigo-600"></i> Database Explorer <span class="px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-900 text-[10px]">ALL TABLES</span>
+        </button>
+    </div>
+
+    <!-- ================= TAB 1: DTO OFFICERS ================= -->
+    <div id="tab-dtos" class="tab-content">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-8">
+            <div class="p-5 border-b border-stone-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-stone-50/60">
+                <div>
+                    <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-id-card-clip text-emerald-700"></i> District Tourism Officers (DTOs)
+                    </h3>
+                    <p class="text-xs text-stone-500">
+                        Official statutory desks for review of Homestays (Form 1), Guide Services (Form 2), and Section 8 Grievance investigations.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <input type="text" id="dto-search" oninput="filterDtos()" placeholder="Search officer, district..." class="px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600 w-full sm:w-48">
+                    <button onclick="openAddDtoModal()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> Add DTO
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-stone-100/70 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[11px]">
+                            <th class="p-3.5">District Desk</th>
+                            <th class="p-3.5">Officer Name</th>
+                            <th class="p-3.5">Official Login Email</th>
+                            <th class="p-3.5">Phone / Landline</th>
+                            <th class="p-3.5 text-center">Pending Approvals</th>
+                            <th class="p-3.5 text-center">Grievances</th>
+                            <th class="p-3.5">Status</th>
+                            <th class="p-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dtos-table-body" class="divide-y divide-stone-100 text-stone-700">
+                        <tr><td colspan="8" class="p-6 text-center text-stone-400">Loading DTO officer desks...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 2: ALL SYSTEM USERS ================= -->
+    <div id="tab-users" class="tab-content hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-8">
+            <div class="p-5 border-b border-stone-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-stone-50/60">
+                <div>
+                    <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-emerald-700"></i> All System Users
+                    </h3>
+                    <p class="text-xs text-stone-500">Tourists, Guides, Homestay Owners, DTO Officers, Admins & Super Admins.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="user-search" oninput="filterUsers()" placeholder="Search name or email..." class="px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600 w-44">
+                    <select id="user-role-filter" onchange="filterUsers()" class="px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600">
+                        <option value="all">All Roles</option>
+                        <option value="super_admin">Super Admins</option>
+                        <option value="admin">Admins</option>
+                        <option value="dto">DTO Officers</option>
+                        <option value="property_owner">Property Owners</option>
+                        <option value="guide">Guides</option>
+                        <option value="tourist">Tourists</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-stone-100/70 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[11px]">
+                            <th class="p-3.5">ID</th>
+                            <th class="p-3.5">Full Name</th>
+                            <th class="p-3.5">Email</th>
+                            <th class="p-3.5">Role</th>
+                            <th class="p-3.5">Status</th>
+                            <th class="p-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body" class="divide-y divide-stone-100 text-stone-700">
+                        <tr><td colspan="6" class="p-6 text-center text-stone-400">Loading user accounts...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 3: HOMESTAYS & PROPERTIES ================= -->
+    <div id="tab-properties" class="tab-content hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-8">
+            <div class="p-5 border-b border-stone-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-stone-50/60">
+                <div>
+                    <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-house-chimney text-amber-700"></i> Registered Homestays & Properties (Form 1)
+                    </h3>
+                    <p class="text-xs text-stone-500">Statewide property registrations under Section 4 of Assam Tourism Act 2024.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="prop-search" oninput="filterProperties()" placeholder="Filter properties..." class="px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600 w-44">
+                    <select id="prop-status-filter" onchange="filterProperties()" class="px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600">
+                        <option value="all">All Statuses</option>
+                        <option value="approved">Approved</option>
+                        <option value="pending_dto">Pending DTO Review</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-stone-100/70 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[11px]">
+                            <th class="p-3.5">Registration No.</th>
+                            <th class="p-3.5">Property Name</th>
+                            <th class="p-3.5">District</th>
+                            <th class="p-3.5">Owner / Contact</th>
+                            <th class="p-3.5">Type & Rooms</th>
+                            <th class="p-3.5">Price / Night</th>
+                            <th class="p-3.5">DTO Status</th>
+                            <th class="p-3.5">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="properties-table-body" class="divide-y divide-stone-100 text-stone-700">
+                        <tr><td colspan="8" class="p-6 text-center text-stone-400">Loading properties...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 4: GUIDE PACKAGES ================= -->
+    <div id="tab-packages" class="tab-content hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-8">
+            <div class="p-5 border-b border-stone-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-stone-50/60">
+                <div>
+                    <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-compass text-sky-700"></i> Guide Services & Tour Packages (Form 2)
+                    </h3>
+                    <p class="text-xs text-stone-500">Statutory guide service registrations under Section 5 of Assam Tourism Act 2024.</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-stone-100/70 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[11px]">
+                            <th class="p-3.5">License / ID</th>
+                            <th class="p-3.5">Package Title</th>
+                            <th class="p-3.5">Certified Guide</th>
+                            <th class="p-3.5">District & Destination</th>
+                            <th class="p-3.5">Duration</th>
+                            <th class="p-3.5">Tariff / Person</th>
+                            <th class="p-3.5">DTO Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="packages-table-body" class="divide-y divide-stone-100 text-stone-700">
+                        <tr><td colspan="7" class="p-6 text-center text-stone-400">Loading guide packages...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 5: BOOKINGS ================= -->
+    <div id="tab-bookings" class="tab-content hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-8">
+            <div class="p-5 border-b border-stone-100 bg-stone-50/60">
+                <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-purple-700"></i> State-Wide Tourist Bookings
+                </h3>
+                <p class="text-xs text-stone-500">All homestay reservations and guided tour bookings.</p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-stone-100/70 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[11px]">
+                            <th class="p-3.5">Booking Ref</th>
+                            <th class="p-3.5">Tourist Name</th>
+                            <th class="p-3.5">Service Reserved</th>
+                            <th class="p-3.5">Provider</th>
+                            <th class="p-3.5">District</th>
+                            <th class="p-3.5">Dates</th>
+                            <th class="p-3.5">Amount</th>
+                            <th class="p-3.5">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-table-body" class="divide-y divide-stone-100 text-stone-700">
+                        <tr><td colspan="8" class="p-6 text-center text-stone-400">Loading bookings...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 6: GRIEVANCES ================= -->
+    <div id="tab-grievances" class="tab-content hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-8">
+            <div class="p-5 border-b border-stone-100 bg-stone-50/60">
+                <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                    <i class="fa-solid fa-scale-balanced text-red-700"></i> Statutory Grievance Redressal (Section 8)
+                </h3>
+                <p class="text-xs text-stone-500">Auto-identified provider & district, assigned DTO investigations and statutory decisions.</p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-stone-100/70 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[11px]">
+                            <th class="p-3.5">Grievance #</th>
+                            <th class="p-3.5">Complainant</th>
+                            <th class="p-3.5">Service Provider</th>
+                            <th class="p-3.5">District Desk</th>
+                            <th class="p-3.5">Category</th>
+                            <th class="p-3.5">Status</th>
+                            <th class="p-3.5">DTO Decision / Notes</th>
+                            <th class="p-3.5">Filed Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="grievances-table-body" class="divide-y divide-stone-100 text-stone-700">
+                        <tr><td colspan="8" class="p-6 text-center text-stone-400">Loading grievances...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 7: REVIEWS ================= -->
+    <div id="tab-reviews" class="tab-content hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-8">
+            <div class="p-5 border-b border-stone-100 bg-stone-50/60">
+                <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                    <i class="fa-solid fa-star text-amber-500"></i> Tourist Verified Reviews
+                </h3>
+                <p class="text-xs text-stone-500">Feedback submitted by verified tourists following service usage.</p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-stone-100/70 border-b border-stone-200 text-stone-600 font-bold uppercase tracking-wider text-[11px]">
+                            <th class="p-3.5">ID</th>
+                            <th class="p-3.5">Reviewer</th>
+                            <th class="p-3.5">Type & Service ID</th>
+                            <th class="p-3.5">Rating</th>
+                            <th class="p-3.5">Comment</th>
+                            <th class="p-3.5">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reviews-table-body" class="divide-y divide-stone-100 text-stone-700">
+                        <tr><td colspan="6" class="p-6 text-center text-stone-400">Loading reviews...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TAB 8: DATABASE EXPLORER (SEE EVERYTHING IN DATABASE) ================= -->
+    <div id="tab-db-explorer" class="tab-content hidden">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden mb-8">
+            <div class="p-5 border-b border-stone-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-stone-50/60">
+                <div>
+                    <h3 class="text-base font-black text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-database text-indigo-600"></i> Live Database Explorer & Raw Inspector
+                    </h3>
+                    <p class="text-xs text-stone-500">
+                        Direct SQLite Inspection: Select any table to see all schema columns, foreign keys, and raw rows.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="text-xs font-bold text-stone-600 uppercase">Select Table:</label>
+                    <select id="db-table-select" onchange="loadRawTableData()" class="px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg font-bold text-indigo-900 focus:ring-2 focus:ring-indigo-600">
+                        <option value="">Loading tables...</option>
+                    </select>
+                    <input type="text" id="db-search" oninput="debounceSearchTable()" placeholder="Search in table..." class="px-3 py-1.5 text-xs bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-indigo-600 w-44">
+                    <button onclick="loadRawTableData()" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-lg text-xs font-bold transition">
+                        <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table stats subbar -->
+            <div class="px-5 py-2.5 bg-stone-100/50 border-b border-stone-200 flex justify-between items-center text-xs">
+                <span id="db-meta-info" class="text-stone-600 font-medium">Select a table to inspect</span>
+                <span id="db-count-badge" class="font-bold text-indigo-700 font-mono"></span>
+            </div>
+
+            <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+                <table class="w-full text-left border-collapse text-xs font-mono">
+                    <thead id="db-table-head" class="sticky top-0 bg-stone-100 border-b border-stone-200 text-stone-700 font-bold uppercase tracking-wider text-[11px] shadow-sm">
+                        <tr><th class="p-3.5">Columns will appear here</th></tr>
+                    </thead>
+                    <tbody id="db-table-body" class="divide-y divide-stone-100 text-stone-800 bg-white">
+                        <tr><td class="p-6 text-center text-stone-400">Select a table above to load rows.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODAL: ADD DTO OFFICER CREDENTIALS ================= -->
+<div id="add-dto-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-stone-200 relative animate-fade-in">
+        <button onclick="closeAddDtoModal()" class="absolute top-5 right-5 text-stone-400 hover:text-stone-700 text-lg">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="mb-5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[10px] font-bold uppercase mb-1">
+                <i class="fa-solid fa-shield-halved"></i> Statutory DTO Provisioning
+            </div>
+            <h3 class="text-xl font-black text-stone-900">Provision DTO Officer Credentials</h3>
+            <p class="text-xs text-stone-500 mt-1">
+                Create login credentials for a District Tourism Officer. Upon signing in, the officer is directly admitted to their district review desk.
+            </p>
+        </div>
+
+        <form id="add-dto-form" onsubmit="submitAddDto(event)" class="space-y-4">
+            <div id="modal-error" class="hidden p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium"></div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">District Jurisdictional Desk *</label>
+                <select id="dto-district-select" required onchange="autoFillDtoDetails()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    <option value="">Select one of 35 Assam Districts...</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Office / Officer Name *</label>
+                <input type="text" id="dto-name" required placeholder="e.g. DTO Barpeta Office" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Official Email *</label>
+                    <input type="email" id="dto-email" required placeholder="dto.district@assam.gov.in" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Phone / Landline *</label>
+                    <input type="text" id="dto-phone" required placeholder="+91 361 2540900" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Login Password *</label>
+                    <div class="relative">
+                        <input type="password" id="dto-password" required value="Assam@2024" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        <button type="button" onclick="togglePasswordVisibility('dto-password')" class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700 text-xs">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Designation</label>
+                    <input type="text" id="dto-designation" value="District Tourism Officer (DTO)" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Jurisdiction / Office Address</label>
+                <input type="text" id="dto-jurisdiction" placeholder="District Tourism Development Office" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            </div>
+
+            <div class="pt-3 flex justify-end gap-2">
+                <button type="button" onclick="closeAddDtoModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold transition">
+                    Cancel
+                </button>
+                <button type="submit" id="btn-submit-dto" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-check"></i> Provision Credentials
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================= MODAL: RESET PASSWORD ================= -->
+<div id="reset-pwd-modal" class="fixed inset-0 z-50 hidden bg-stone-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-stone-200 relative animate-fade-in">
+        <button onclick="closeResetPwdModal()" class="absolute top-5 right-5 text-stone-400 hover:text-stone-700 text-lg">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <h3 class="text-base font-black text-stone-900 mb-1">Reset User Password</h3>
+        <p class="text-xs text-stone-500 mb-4" id="reset-pwd-subtitle">Setting new password for account.</p>
+
+        <form onsubmit="submitResetPassword(event)" class="space-y-4">
+            <input type="hidden" id="reset-pwd-user-id">
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">New Password (min 6 chars)</label>
+                <input type="password" id="reset-new-pwd" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeResetPwdModal()" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold transition">
+                    Cancel
+                </button>
+                <button type="submit" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow transition">
+                    Update Password
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // State storage
+    let stateDistricts = [];
+    let stateUsers = [];
+    let stateDtos = [];
+    let stateProperties = [];
+    let statePackages = [];
+    let stateBookings = [];
+    let stateGrievances = [];
+    let stateReviews = [];
+    let stateDbTables = [];
+
+    let currentActiveTab = 'tab-dtos';
+    let searchDebounceTimer = null;
+
+    // Initialize data
+    async function initDashboard() {
+        await Promise.all([
+            loadSystemStats(),
+            loadDistricts(),
+            loadDtos(),
+            loadUsers(),
+            loadProperties(),
+            loadPackages(),
+            loadBookings(),
+            loadGrievances(),
+            loadReviews(),
+            loadDbTablesOverview()
+        ]);
+    }
+    initDashboard();
+
+    // Tab switching
+    function switchTab(tabId) {
+        currentActiveTab = tabId;
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('border-emerald-700', 'text-emerald-800', 'border-indigo-700', 'text-indigo-900');
+            btn.classList.add('border-transparent', 'text-stone-500');
+        });
+
+        const target = document.getElementById(tabId);
+        if (target) target.classList.remove('hidden');
+
+        const activeBtn = document.getElementById('btn-' + tabId);
+        if (activeBtn) {
+            activeBtn.classList.remove('border-transparent', 'text-stone-500');
+            if (tabId === 'tab-db-explorer') {
+                activeBtn.classList.add('border-indigo-700', 'text-indigo-900');
+            } else {
+                activeBtn.classList.add('border-emerald-700', 'text-emerald-800');
+            }
+        }
+
+        if (tabId === 'tab-db-explorer') {
+            loadRawTableData();
+        }
+    }
+
+    // 1. System Stats
+    async function loadSystemStats() {
+        try {
+            const res = await fetch('/api/admin/system-stats');
+            if (res.ok) {
+                const s = await res.json();
+                document.getElementById('adm-districts').textContent = s.total_districts || 35;
+                document.getElementById('adm-users').textContent = s.total_users || 0;
+                document.getElementById('adm-dtos').textContent = s.dto_officers || 0;
+                document.getElementById('adm-props').textContent = s.total_properties || 0;
+                document.getElementById('adm-pkgs').textContent = s.total_packages || 0;
+                document.getElementById('adm-bookings').textContent = s.total_bookings || 0;
+                document.getElementById('adm-grvs').textContent = s.total_grievances || 0;
+                document.getElementById('adm-reviews').textContent = s.total_reviews || 0;
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    // 2. Districts
+    async function loadDistricts() {
+        try {
+            const res = await fetch('/api/admin/districts');
+            if (res.ok) {
+                stateDistricts = await res.json();
+                const sel = document.getElementById('dto-district-select');
+                sel.innerHTML = '<option value="">Select one of 35 Assam Districts...</option>' +
+                    stateDistricts.map(d => `<option value="${d.id}" data-code="${d.code}" data-name="${d.name}" data-phone="${d.dto_phone || ''}">${d.code} - ${d.name} (${d.headquarters || 'HQ'})</option>`).join('');
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    // 3. DTO Officers
+    async function loadDtos() {
+        try {
+            const res = await fetch('/api/admin/dto-officers');
+            if (res.ok) {
+                stateDtos = await res.json();
+                document.getElementById('badge-dtos').textContent = stateDtos.length;
+                renderDtosTable(stateDtos);
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function renderDtosTable(dtos) {
+        const tbody = document.getElementById('dtos-table-body');
+        if (!dtos || dtos.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-stone-400">No DTO officers provisioned yet. Click "+ Add DTO" to create credentials.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = dtos.map(d => `
+            <tr class="hover:bg-stone-50/70 transition">
+                <td class="p-3.5">
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold text-[11px]">
+                        <span class="font-mono text-indigo-600 font-black">${d.district_code}</span> ${d.district_name}
+                    </span>
+                </td>
+                <td class="p-3.5 font-bold text-stone-900">
+                    ${d.full_name}
+                    <div class="text-[10px] text-stone-400 font-normal">${d.designation || 'DTO Officer'}</div>
+                </td>
+                <td class="p-3.5 font-mono text-emerald-800 font-bold">
+                    ${d.email}
+                    <button onclick="copyToClipboard('${d.email}')" title="Copy Email" class="ml-1 text-stone-400 hover:text-stone-700 text-[10px]">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </td>
+                <td class="p-3.5 text-stone-600 font-mono text-[11px]">${d.phone || 'N/A'}</td>
+                <td class="p-3.5 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] font-bold ${d.pending_properties + d.pending_packages > 0 ? 'bg-amber-100 text-amber-800 border border-amber-200' : 'bg-stone-100 text-stone-600'}">
+                        ${d.pending_properties + d.pending_packages} pending
+                    </span>
+                    <div class="text-[9px] text-stone-400 mt-0.5">${d.pending_properties} props • ${d.pending_packages} pkgs</div>
+                </td>
+                <td class="p-3.5 text-center">
+                    <span class="px-2 py-0.5 rounded text-[11px] font-bold ${d.active_grievances > 0 ? 'bg-red-100 text-red-800 border border-red-200' : 'bg-stone-100 text-stone-600'}">
+                        ${d.active_grievances} active
+                    </span>
+                </td>
+                <td class="p-3.5">
+                    <span class="inline-flex items-center gap-1 font-semibold ${d.is_active ? 'text-emerald-700' : 'text-red-600'}">
+                        <i class="fa-solid fa-circle text-[7px]"></i> ${d.is_active ? 'Active' : 'Disabled'}
+                    </span>
+                </td>
+                <td class="p-3.5 text-right space-x-1 whitespace-nowrap">
+                    <button onclick="openResetPwdModal(${d.user_id}, '${d.email}')" class="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded text-[11px] font-bold transition">
+                        Reset Pwd
+                    </button>
+                    <button onclick="toggleActive(${d.user_id})" class="px-2 py-1 ${d.is_active ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200'} rounded text-[11px] font-bold transition">
+                        ${d.is_active ? 'Disable' : 'Enable'}
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function filterDtos() {
+        const q = document.getElementById('dto-search').value.toLowerCase().trim();
+        if (!q) {
+            renderDtosTable(stateDtos);
+            return;
+        }
+        const filtered = stateDtos.filter(d => 
+            (d.full_name && d.full_name.toLowerCase().includes(q)) ||
+            (d.email && d.email.toLowerCase().includes(q)) ||
+            (d.district_name && d.district_name.toLowerCase().includes(q)) ||
+            (d.district_code && d.district_code.toLowerCase().includes(q))
+        );
+        renderDtosTable(filtered);
+    }
+
+    // Modal Add DTO Form Handlers
+    function openAddDtoModal() {
+        document.getElementById('modal-error').classList.add('hidden');
+        document.getElementById('add-dto-form').reset();
+        document.getElementById('dto-password').value = 'Assam@2024';
+        document.getElementById('add-dto-modal').classList.remove('hidden');
+    }
+
+    function closeAddDtoModal() {
+        document.getElementById('add-dto-modal').classList.add('hidden');
+    }
+
+    function autoFillDtoDetails() {
+        const sel = document.getElementById('dto-district-select');
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) return;
+
+        const name = opt.getAttribute('data-name');
+        const code = opt.getAttribute('data-code');
+        const phone = opt.getAttribute('data-phone');
+
+        const cleanName = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        document.getElementById('dto-name').value = `DTO ${name} Office`;
+        document.getElementById('dto-email').value = `dto.${cleanName}@assam.gov.in`;
+        document.getElementById('dto-phone').value = phone || '+91 361 2540900';
+        document.getElementById('dto-jurisdiction').value = `${name} District Tourism Jurisdiction (${code})`;
+    }
+
+    async function submitAddDto(e) {
+        e.preventDefault();
+        const errDiv = document.getElementById('modal-error');
+        const btn = document.getElementById('btn-submit-dto');
+        errDiv.classList.add('hidden');
+
+        const district_id = parseInt(document.getElementById('dto-district-select').value);
+        const full_name = document.getElementById('dto-name').value.trim();
+        const email = document.getElementById('dto-email').value.trim();
+        const phone = document.getElementById('dto-phone').value.trim();
+        const password = document.getElementById('dto-password').value;
+        const designation = document.getElementById('dto-designation').value.trim();
+        const jurisdiction = document.getElementById('dto-jurisdiction').value.trim();
+
+        if (!district_id) {
+            errDiv.textContent = 'Please select a valid Assam district.';
+            errDiv.classList.remove('hidden');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Provisioning...';
+
+        try {
+            const res = await fetch('/api/admin/dto-officers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    full_name, email, phone, district_id, password, designation, jurisdiction
+                })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                closeAddDtoModal();
+                // Show confirmation alert
+                const alertDiv = document.getElementById('credential-alert');
+                document.getElementById('credential-alert-title').textContent = `Credentials Created: ${data.district_name} Desk`;
+                document.getElementById('credential-alert-body').innerHTML = `
+                    DTO can now sign in at <a href="/auth/login" class="underline font-bold">/auth/login</a> using Email: <strong>${data.email}</strong> and Password: <strong>${password}</strong>.
+                `;
+                alertDiv.classList.remove('hidden');
+
+                // Refresh tables & stats
+                loadDtos();
+                loadUsers();
+                loadSystemStats();
+            } else {
+                errDiv.textContent = data.detail || 'Failed to create DTO credentials.';
+                errDiv.classList.remove('hidden');
+            }
+        } catch(err) {
+            errDiv.textContent = 'Network error while contacting administration service.';
+            errDiv.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Provision Credentials';
+        }
+    }
+
+    // 4. Users Table
+    async function loadUsers() {
+        try {
+            const res = await fetch('/api/admin/users');
+            if (res.ok) {
+                stateUsers = await res.json();
+                document.getElementById('badge-users').textContent = stateUsers.length;
+                renderUsersTable(stateUsers);
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function renderUsersTable(users) {
+        const tbody = document.getElementById('users-table-body');
+        if (!users || users.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-stone-400">No users found.</td></tr>';
+            return;
+        }
+
+        const roleBadges = {
+            super_admin: 'bg-purple-100 text-purple-800 border-purple-200',
+            admin: 'bg-red-100 text-red-800 border-red-200',
+            dto: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+            property_owner: 'bg-amber-100 text-amber-800 border-amber-200',
+            guide: 'bg-sky-100 text-sky-800 border-sky-200',
+            tourist: 'bg-emerald-100 text-emerald-800 border-emerald-200'
+        };
+
+        tbody.innerHTML = users.map(u => `
+            <tr class="hover:bg-stone-50/60 transition">
+                <td class="p-3.5 font-mono text-stone-500 font-bold">${u.id}</td>
+                <td class="p-3.5 font-semibold text-stone-900">${u.full_name}</td>
+                <td class="p-3.5 font-mono text-stone-600">${u.email}</td>
+                <td class="p-3.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${roleBadges[u.role] || 'bg-stone-100 text-stone-800'}">
+                        ${u.role.replace('_', ' ')}
+                    </span>
+                </td>
+                <td class="p-3.5">
+                    <span class="inline-flex items-center gap-1 font-semibold ${u.is_active ? 'text-emerald-700' : 'text-red-600'}">
+                        <i class="fa-solid fa-circle text-[7px]"></i> ${u.is_active ? 'Active' : 'Disabled'}
+                    </span>
+                </td>
+                <td class="p-3.5 text-right space-x-1 whitespace-nowrap">
+                    <button onclick="changeRolePrompt(${u.id}, '${u.role}')" class="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded text-[11px] font-bold transition">
+                        Role
+                    </button>
+                    <button onclick="openResetPwdModal(${u.id}, '${u.email}')" class="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded text-[11px] font-bold transition">
+                        Pwd
+                    </button>
+                    <button onclick="toggleActive(${u.id})" class="px-2 py-1 ${u.is_active ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200'} rounded text-[11px] font-bold transition">
+                        ${u.is_active ? 'Disable' : 'Enable'}
+                    </button>
+                    <button onclick="deleteUserPrompt(${u.id}, '${u.email}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded text-[11px] font-bold transition">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function filterUsers() {
+        const role = document.getElementById('user-role-filter').value;
+        const q = document.getElementById('user-search').value.toLowerCase().trim();
+
+        let filtered = stateUsers;
+        if (role !== 'all') {
+            filtered = filtered.filter(u => u.role === role);
+        }
+        if (q) {
+            filtered = filtered.filter(u => 
+                (u.full_name && u.full_name.toLowerCase().includes(q)) ||
+                (u.email && u.email.toLowerCase().includes(q))
+            );
+        }
+        renderUsersTable(filtered);
+    }
+
+    async function changeRolePrompt(userId, currentRole) {
+        const newRole = prompt(`Current role: ${currentRole}\nEnter new role (tourist, guide, property_owner, dto, admin, super_admin):`, currentRole);
+        if (!newRole || newRole === currentRole) return;
+
+        try {
+            const res = await fetch(`/api/admin/users/${userId}/role`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ new_role: newRole.trim() })
+            });
+            if (res.ok) {
+                alert('User role updated successfully.');
+                loadUsers();
+                loadDtos();
+                loadSystemStats();
+            } else {
+                const err = await res.json();
+                alert(err.detail || 'Failed to update role.');
+            }
+        } catch(e) {
+            alert('Server error.');
+        }
+    }
+
+    async function toggleActive(userId) {
+        try {
+            const res = await fetch(`/api/admin/users/${userId}/toggle-active`, { method: 'POST' });
+            if (res.ok) {
+                loadUsers();
+                loadDtos();
+            } else {
+                alert('Failed to toggle status.');
+            }
+        } catch(e) {
+            alert('Server error.');
+        }
+    }
+
+    async function deleteUserPrompt(userId, email) {
+        if (!confirm(`Are you sure you want to permanently delete account ${email} (ID: ${userId})? This cannot be undone.`)) return;
+
+        try {
+            const res = await fetch(`/api/admin/users/${userId}`, { method: 'DELETE' });
+            if (res.ok) {
+                alert('Account deleted successfully.');
+                loadUsers();
+                loadDtos();
+                loadSystemStats();
+            } else {
+                const err = await res.json();
+                alert(err.detail || 'Failed to delete user.');
+            }
+        } catch(e) {
+            alert('Server error.');
+        }
+    }
+
+    // Reset Password Modal
+    function openResetPwdModal(userId, email) {
+        document.getElementById('reset-pwd-user-id').value = userId;
+        document.getElementById('reset-pwd-subtitle').textContent = `Setting new password for ${email} (User #${userId})`;
+        document.getElementById('reset-new-pwd').value = '';
+        document.getElementById('reset-pwd-modal').classList.remove('hidden');
+    }
+
+    function closeResetPwdModal() {
+        document.getElementById('reset-pwd-modal').classList.add('hidden');
+    }
+
+    async function submitResetPassword(e) {
+        e.preventDefault();
+        const userId = document.getElementById('reset-pwd-user-id').value;
+        const newPwd = document.getElementById('reset-new-pwd').value;
+
+        try {
+            const res = await fetch(`/api/admin/users/${userId}/reset-password`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ new_password: newPwd })
+            });
+            if (res.ok) {
+                alert('Password reset successfully.');
+                closeResetPwdModal();
+            } else {
+                const err = await res.json();
+                alert(err.detail || 'Failed to reset password.');
+            }
+        } catch(e) {
+            alert('Network error.');
+        }
+    }
+
+    // 5. Properties Table
+    async function loadProperties() {
+        try {
+            const res = await fetch('/api/admin/properties');
+            if (res.ok) {
+                stateProperties = await res.json();
+                document.getElementById('badge-props').textContent = stateProperties.length;
+                renderPropertiesTable(stateProperties);
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function renderPropertiesTable(props) {
+        const tbody = document.getElementById('properties-table-body');
+        if (!props || props.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-stone-400">No properties registered.</td></tr>';
+            return;
+        }
+
+        const statusBadges = {
+            approved: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            pending_dto: 'bg-amber-100 text-amber-800 border-amber-200',
+            rejected: 'bg-red-100 text-red-800 border-red-200'
+        };
+
+        tbody.innerHTML = props.map(p => `
+            <tr class="hover:bg-stone-50/60 transition">
+                <td class="p-3.5 font-mono text-[11px] font-bold text-stone-700">${p.registration_number || 'PENDING'}</td>
+                <td class="p-3.5 font-bold text-stone-900">${p.property_name}</td>
+                <td class="p-3.5 font-semibold text-stone-700">${p.district_name}</td>
+                <td class="p-3.5">
+                    <span class="font-bold text-stone-800 block">${p.owner_name}</span>
+                    <span class="text-[10px] text-stone-400 font-mono">${p.owner_email}</span>
+                </td>
+                <td class="p-3.5 capitalize text-stone-600">${p.property_type} • ${p.total_rooms} Rms</td>
+                <td class="p-3.5 font-bold text-emerald-800">₹${p.price_per_night}</td>
+                <td class="p-3.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${statusBadges[p.status] || 'bg-stone-100 text-stone-700'}">
+                        ${p.status.replace('_', ' ')}
+                    </span>
+                </td>
+                <td class="p-3.5 text-stone-400 font-mono text-[10px]">${p.created_at || 'N/A'}</td>
+            </tr>
+        `).join('');
+    }
+
+    function filterProperties() {
+        const q = document.getElementById('prop-search').value.toLowerCase().trim();
+        const status = document.getElementById('prop-status-filter').value;
+        let filtered = stateProperties;
+        if (status !== 'all') filtered = filtered.filter(p => p.status === status);
+        if (q) {
+            filtered = filtered.filter(p => 
+                p.property_name.toLowerCase().includes(q) ||
+                p.district_name.toLowerCase().includes(q) ||
+                p.owner_name.toLowerCase().includes(q)
+            );
+        }
+        renderPropertiesTable(filtered);
+    }
+
+    // 6. Packages Table
+    async function loadPackages() {
+        try {
+            const res = await fetch('/api/admin/guide-packages');
+            if (res.ok) {
+                statePackages = await res.json();
+                document.getElementById('badge-pkgs').textContent = statePackages.length;
+                renderPackagesTable(statePackages);
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function renderPackagesTable(pkgs) {
+        const tbody = document.getElementById('packages-table-body');
+        if (!pkgs || pkgs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-stone-400">No guide packages found.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = pkgs.map(p => `
+            <tr class="hover:bg-stone-50/60 transition">
+                <td class="p-3.5 font-mono text-[11px] font-bold text-stone-700">${p.official_license_number || 'PENDING'}</td>
+                <td class="p-3.5 font-bold text-stone-900">${p.package_name}</td>
+                <td class="p-3.5 font-semibold text-stone-700">${p.guide_name}</td>
+                <td class="p-3.5 text-stone-600">${p.district_name} • ${p.destination}</td>
+                <td class="p-3.5 text-stone-600">${p.duration}</td>
+                <td class="p-3.5 font-bold text-emerald-800">₹${p.price_per_person}</td>
+                <td class="p-3.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${p.status === 'approved' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-800 border-amber-200'}">
+                        ${p.status.replace('_', ' ')}
+                    </span>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // 7. Bookings Table
+    async function loadBookings() {
+        try {
+            const res = await fetch('/api/admin/bookings');
+            if (res.ok) {
+                stateBookings = await res.json();
+                document.getElementById('badge-bookings').textContent = stateBookings.length;
+                renderBookingsTable(stateBookings);
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function renderBookingsTable(bks) {
+        const tbody = document.getElementById('bookings-table-body');
+        if (!bks || bks.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-stone-400">No bookings recorded.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = bks.map(b => `
+            <tr class="hover:bg-stone-50/60 transition">
+                <td class="p-3.5 font-mono font-bold text-stone-800">${b.booking_reference}</td>
+                <td class="p-3.5 font-bold text-stone-900">
+                    ${b.tourist_name}
+                    <div class="text-[10px] font-mono text-stone-400">${b.tourist_email}</div>
+                </td>
+                <td class="p-3.5 font-semibold text-stone-700">${b.service_title}</td>
+                <td class="p-3.5 text-stone-600">${b.provider_name}</td>
+                <td class="p-3.5 text-stone-600">${b.district_name}</td>
+                <td class="p-3.5 text-stone-600 font-mono text-[11px]">${b.start_date} to ${b.end_date}</td>
+                <td class="p-3.5 font-bold text-emerald-800">₹${b.total_amount}</td>
+                <td class="p-3.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        ${b.status}
+                    </span>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // 8. Grievances Table
+    async function loadGrievances() {
+        try {
+            const res = await fetch('/api/admin/grievances');
+            if (res.ok) {
+                stateGrievances = await res.json();
+                document.getElementById('badge-grvs').textContent = stateGrievances.length;
+                renderGrievancesTable(stateGrievances);
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function renderGrievancesTable(grvs) {
+        const tbody = document.getElementById('grievances-table-body');
+        if (!grvs || grvs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-stone-400">No grievances filed.</td></tr>';
+            return;
+        }
+
+        const gBadges = {
+            resolved: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            investigating: 'bg-amber-100 text-amber-800 border-amber-200',
+            escalated: 'bg-red-100 text-red-800 border-red-200'
+        };
+
+        tbody.innerHTML = grvs.map(g => `
+            <tr class="hover:bg-stone-50/60 transition">
+                <td class="p-3.5 font-mono font-bold text-red-900">${g.grievance_number}</td>
+                <td class="p-3.5 font-bold text-stone-900">${g.complainant_name}</td>
+                <td class="p-3.5 font-semibold text-stone-700">${g.provider_name}</td>
+                <td class="p-3.5 font-bold text-indigo-900">${g.district_name} Desk</td>
+                <td class="p-3.5 text-stone-600">${g.category}</td>
+                <td class="p-3.5">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${gBadges[g.status] || 'bg-stone-100 text-stone-700'}">
+                        ${g.status}
+                    </span>
+                </td>
+                <td class="p-3.5 text-stone-600 text-[11px]">
+                    <span class="font-bold text-stone-900 block">${g.dto_decision || 'Pending Investigation'}</span>
+                    ${g.dto_investigation_notes ? `<span class="text-stone-400 italic">${g.dto_investigation_notes}</span>` : ''}
+                </td>
+                <td class="p-3.5 text-stone-400 font-mono text-[10px]">${g.created_at || 'N/A'}</td>
+            </tr>
+        `).join('');
+    }
+
+    // 9. Reviews Table
+    async function loadReviews() {
+        try {
+            const res = await fetch('/api/admin/reviews');
+            if (res.ok) {
+                stateReviews = await res.json();
+                document.getElementById('badge-reviews').textContent = stateReviews.length;
+                renderReviewsTable(stateReviews);
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function renderReviewsTable(revs) {
+        const tbody = document.getElementById('reviews-table-body');
+        if (!revs || revs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-stone-400">No reviews submitted yet.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = revs.map(r => `
+            <tr class="hover:bg-stone-50/60 transition">
+                <td class="p-3.5 font-mono text-stone-400 font-bold">${r.id}</td>
+                <td class="p-3.5 font-bold text-stone-900">${r.user_name}</td>
+                <td class="p-3.5 capitalize text-stone-600">${r.service_type} #${r.service_id}</td>
+                <td class="p-3.5 font-bold text-amber-500">
+                    ${'★'.repeat(r.rating)}${'☆'.repeat(Math.max(0, 5 - r.rating))}
+                    <span class="text-stone-500 font-mono text-xs ml-1">(${r.rating}/5)</span>
+                </td>
+                <td class="p-3.5 text-stone-700 italic">"${r.comment}"</td>
+                <td class="p-3.5 text-stone-400 font-mono text-[10px]">${r.created_at || 'N/A'}</td>
+            </tr>
+        `).join('');
+    }
+
+    // 10. Raw Database Explorer (View Everything in Database)
+    async function loadDbTablesOverview() {
+        try {
+            const res = await fetch('/api/admin/db/tables');
+            if (res.ok) {
+                const data = await res.json();
+                stateDbTables = data.tables || [];
+                const sel = document.getElementById('db-table-select');
+                sel.innerHTML = stateDbTables.map(t => `<option value="${t.name}">${t.name} (${t.row_count} rows)</option>`).join('');
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+
+    function debounceSearchTable() {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+            loadRawTableData();
+        }, 300);
+    }
+
+    async function loadRawTableData() {
+        const tbl = document.getElementById('db-table-select').value;
+        if (!tbl) return;
+
+        const q = document.getElementById('db-search').value.trim();
+        const thead = document.getElementById('db-table-head');
+        const tbody = document.getElementById('db-table-body');
+        const meta = document.getElementById('db-meta-info');
+        const badge = document.getElementById('db-count-badge');
+
+        tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-stone-400 font-sans"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Querying table ' + tbl + '...</td></tr>';
+
+        try {
+            let url = `/api/admin/db/table/${tbl}?limit=200`;
+            if (q) url += `&search=${encodeURIComponent(q)}`;
+
+            const res = await fetch(url);
+            if (res.ok) {
+                const data = await res.json();
+                meta.textContent = `Table: ${data.table_name} (${data.columns.length} columns)`;
+                badge.textContent = `${data.rows.length} of ${data.total_count} rows displayed`;
+
+                // Render Header
+                thead.innerHTML = `<tr>` + data.columns.map(c => `<th class="p-3 border-r border-stone-200 text-stone-700 whitespace-nowrap">${c}</th>`).join('') + `</tr>`;
+
+                // Render Rows
+                if (data.rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="${data.columns.length}" class="p-6 text-center text-stone-400 font-sans">No matching rows found in table ${tbl}.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = data.rows.map(r => `
+                    <tr class="hover:bg-indigo-50/30 transition">
+                        ${data.columns.map(c => {
+                            let val = r[c];
+                            if (val === null || val === undefined) return `<td class="p-2.5 border-r border-stone-100 text-stone-300 italic">NULL</td>`;
+                            if (c === 'hashed_password') return `<td class="p-2.5 border-r border-stone-100 text-stone-400 font-sans text-[10px]">[PROTECTED BCRYPT]</td>`;
+                            return `<td class="p-2.5 border-r border-stone-100 whitespace-nowrap text-stone-800">${escapeHtml(String(val))}</td>`;
+                        }).join('')}
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-red-500 font-sans">Failed to query table data.</td></tr>';
+            }
+        } catch(e) {
+            tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-red-500 font-sans">Server connection error.</td></tr>';
+        }
+    }
+
+    // Helper utilities
+    function togglePasswordVisibility(fieldId) {
+        const inp = document.getElementById(fieldId);
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text);
+        alert(`Copied "${text}" to clipboard.`);
+    }
+
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+</script>
+{% endblock %}

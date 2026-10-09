@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Awesome Assam Tourism Portal{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-xl border border-stone-200">
+        <div class="text-center">
+            <img src="/static/images/Seal_of_Assam.svg" alt="Assam Emblem" class="mx-auto h-16 w-auto mb-3">
+            <h2 class="text-2xl font-black text-stone-900 tracking-tight">Portal Login</h2>
+            <p class="mt-1 text-xs text-stone-500">Sign in to your account under the Assam Tourism Act 2024</p>
+        </div>
+
+        <form id="login-form" class="mt-6 space-y-4">
+            <div id="error-alert" class="hidden p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700 font-medium"></div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Email Address</label>
+                <input id="email" name="email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1">Password</label>
+                <input id="password" name="password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+            </div>
+
+            <div>
+                <button type="submit" id="submit-btn" class="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg shadow transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                </button>
+            </div>
+
+            <div class="text-center pt-2 text-xs text-stone-500">
+                Don't have an account yet? 
+                <a href="/auth/register" class="font-bold text-emerald-700 hover:underline">Register here</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const errDiv = document.getElementById('error-alert');
+        const btn = document.getElementById('submit-btn');
+        errDiv.classList.add('hidden');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Authenticating...';
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                // Determine destination dashboard based on role
+                let target = '/tourist/dashboard';
+                if (data.role === 'guide') target = '/guide/dashboard';
+                else if (data.role === 'property_owner') target = '/property-owner/dashboard';
+                else if (data.role === 'super_admin' || data.role === 'admin') target = '/admin/dashboard';
+                else if (data.role === 'dto') target = '/dto/dashboard';
+                window.location.href = target;
+            } else {
+                errDiv.textContent = data.detail || 'Invalid login credentials.';
+                errDiv.classList.remove('hidden');
+            }
+        } catch(err) {
+            errDiv.textContent = 'Server connection error. Please try again.';
+            errDiv.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
+        }
+    });
+</script>
+{% endblock %}

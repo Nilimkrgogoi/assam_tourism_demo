@@ -1,0 +1,690 @@
+{% extends "base.html" %}
+
+{% block title %}DTO Office Portal - Assam Tourism Act 2024{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-stone-200 mb-8 gap-4">
+        <div>
+            <span class="text-xs font-bold text-emerald-800 uppercase tracking-widest">Official Statutory Portal</span>
+            <h1 class="text-3xl font-black text-stone-900" id="dto-jurisdiction">District Tourism Office (DTO)</h1>
+            <p class="text-xs text-stone-500 mt-1" id="dto-officer-info">Assam Tourism (Development and Registration) Act, 2024 Verification Authority</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openCreateEventModal()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-calendar-plus text-sm"></i> Create District Event
+            </button>
+            <span class="px-3 py-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-stamp"></i> Statutory DTO Officer Session
+            </span>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-10">
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-hotel"></i>
+            </div>
+            <div>
+                <div class="text-xl font-black text-stone-900" id="stat-pending-props">0</div>
+                <div class="text-[11px] text-stone-500 font-medium">Pending Stays</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-compass"></i>
+            </div>
+            <div>
+                <div class="text-xl font-black text-stone-900" id="stat-pending-pkgs">0</div>
+                <div class="text-[11px] text-stone-500 font-medium">Pending Packages</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-red-100 text-red-800 flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <div class="text-xl font-black text-stone-900" id="stat-active-grvs">0</div>
+                <div class="text-[11px] text-stone-500 font-medium">Active Grievances</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+                <div class="text-xl font-black text-stone-900" id="stat-approved-total">0</div>
+                <div class="text-[11px] text-stone-500 font-medium">Approved Services</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg font-bold">
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div>
+                <div class="text-xl font-black text-stone-900" id="stat-district-events">0</div>
+                <div class="text-[11px] text-stone-500 font-medium">District Events</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs for DTO Review Queues -->
+    <div class="space-y-8">
+        <!-- 1. Homestay Review Queue -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-house-chimney-crack text-amber-600"></i> Homestay Applications Awaiting Inspection
+                    </h3>
+                    <p class="text-xs text-stone-500">Review Form 1.A-1.G submissions, grant registration number or reject with reasons.</p>
+                </div>
+            </div>
+
+            <div id="dto-pending-props-list" class="space-y-4">
+                <div class="text-xs text-stone-400 py-4 text-center">Loading pending homestays...</div>
+            </div>
+        </div>
+
+        <!-- 2. Guide Packages Review Queue -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-compass text-sky-600"></i> Guide Package Applications
+                    </h3>
+                    <p class="text-xs text-stone-500">Verify guide qualifications and safety protocols under Section 5 before public publication.</p>
+                </div>
+            </div>
+
+            <div id="dto-pending-pkgs-list" class="space-y-4">
+                <div class="text-xs text-stone-400 py-4 text-center">Loading pending packages...</div>
+            </div>
+        </div>
+
+        <!-- 3. Statutory Grievance Investigation Queue -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-scale-balanced text-red-600"></i> Active Grievances Under DTO Investigation
+                    </h3>
+                    <p class="text-xs text-stone-500">Statutory complaint inquiry: Record investigation notes, select determination (Resolved, Escalate, Other action), and notify tourist.</p>
+                </div>
+            </div>
+
+            <div id="dto-grievances-list" class="space-y-4">
+                <div class="text-xs text-stone-400 py-4 text-center">Loading complaints...</div>
+            </div>
+        </div>
+
+        <!-- 4. Official District Events & Festivals Queue -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <div>
+                    <h3 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check text-amber-600"></i> District Tourism Events, Festivals & Concerts
+                    </h3>
+                    <p class="text-xs text-stone-500">Official district festivals, cultural celebrations, music concerts & nature carnivals published by your DTO office.</p>
+                </div>
+                <button onclick="openCreateEventModal()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Create Official Event
+                </button>
+            </div>
+
+            <div id="dto-events-list" class="space-y-4">
+                <div class="text-xs text-stone-400 py-4 text-center">Loading district events...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Investigate Grievance -->
+<div id="dto-grv-modal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl p-6 shadow-2xl border border-stone-200">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
+            <div>
+                <span class="text-[11px] font-bold uppercase text-red-700 tracking-wider">DTO Investigation & Decision</span>
+                <h3 class="text-base font-bold text-stone-900" id="dto-grv-modal-num">Grievance Determination</h3>
+            </div>
+            <button onclick="closeDtoGrvModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <form id="dto-grv-action-form" class="space-y-4">
+            <input type="hidden" id="modal-dto-grv-id">
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Statutory Determination *</label>
+                <select id="modal-dto-decision" required class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600">
+                    <option value="resolved">RESOLVED - Matter redressed / Refund / Apology enforced</option>
+                    <option value="escalate">ESCALATE - Transmit to Directorate of Tourism (State Level)</option>
+                    <option value="other_action">OTHER ACTION - Show Cause Notice / License Suspension Initiated</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Official Investigation Findings & Order *</label>
+                <textarea id="modal-dto-notes" rows="4" required placeholder="Detail the inspection findings, statement from provider, and statutory remedy granted..." class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600"></textarea>
+            </div>
+
+            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-[11px] text-emerald-800 flex items-center gap-2">
+                <i class="fa-solid fa-bell"></i>
+                <span>Submitting this determination will immediately notify the tourist and service provider.</span>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeDtoGrvModal()" class="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-lg">Cancel</button>
+                <button type="submit" id="dto-grv-submit-btn" class="px-5 py-2 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg shadow">
+                    Record Decision & Notify Tourist
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Create District Event -->
+<div id="dto-create-event-modal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white max-w-2xl w-full rounded-2xl p-6 shadow-2xl border border-stone-200 my-8 max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
+            <div>
+                <span class="text-[11px] font-bold uppercase text-amber-700 tracking-wider">Official Tourism Event Creation</span>
+                <h3 class="text-lg font-black text-stone-900">Publish District Event or Festival</h3>
+            </div>
+            <button onclick="closeCreateEventModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <form id="dto-create-event-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Event / Festival Title *</label>
+                    <input type="text" id="event-title" required placeholder="e.g. Kaziranga Spring Folk & Music Carnival" class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Category / Theme *</label>
+                    <select id="event-category-select" required class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-600">
+                        <option value="Concert & Live Music|concert">Concert & Live Music Extravaganza</option>
+                        <option value="Cultural & Folk Festival|culture">Cultural Heritage & Folk Festival</option>
+                        <option value="River Carnival & Watersports|river">Riverfront Carnival & Watersports</option>
+                        <option value="Rainforest & Eco-Adventure|eco">Eco-Adventure & Nature Gala</option>
+                        <option value="Tea Garden & Heritage Fair|heritage">Tea Heritage & Planter Traditions</option>
+                        <option value="Indigenous Food & Craft Fair|food">Indigenous Food & Handicraft Fair</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Venue / Grounds in District *</label>
+                    <input type="text" id="event-venue" required placeholder="e.g. Kohora Cultural Complex / Riverfront Field" class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Event Dates Display *</label>
+                    <input type="text" id="event-dates" required placeholder="e.g. November 18 – 21, 2026" class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Month (3 Letters) *</label>
+                        <input type="text" id="event-month" required maxlength="3" placeholder="e.g. NOV" class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl uppercase font-bold text-center focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Days Range *</label>
+                        <input type="text" id="event-days" required placeholder="e.g. 18-21" class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl font-bold text-center focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Admission / Ticket Price *</label>
+                    <input type="text" id="event-price" required placeholder="e.g. Free Public Entry or ₹ 250 / Day" class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div class="sm:col-span-2 space-y-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase">Event Banner Image</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <span class="text-[11px] font-semibold text-stone-500 mb-1 block">Choose from Preset Library:</span>
+                            <select id="event-image-preset" onchange="onDtoEventPresetChanged()" class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-600">
+                                <option value="/static/images/bihu_dance.jpg">Bihu Dance & Folk Stage</option>
+                                <option value="/static/images/river.jpg">Brahmaputra River Carnival</option>
+                                <option value="/static/images/homestay_hills.jpg">Falcon Festival & Hill Camp</option>
+                                <option value="/static/images/homestay_tea.jpg">Tea Heritage Bungalows</option>
+                                <option value="/static/images/homestay_kaziranga.jpg">Kaziranga Orchid & Eco Lodge</option>
+                            </select>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-semibold text-stone-500 mb-1 block">Or Upload Picture Manually:</span>
+                            <label class="block cursor-pointer px-3.5 py-2.5 text-xs border border-dashed border-stone-300 hover:border-emerald-600 rounded-xl bg-stone-50 hover:bg-emerald-50 text-stone-600 text-center font-medium transition">
+                                <i class="fa-solid fa-cloud-arrow-up mr-1 text-emerald-600"></i> Browse Image File
+                                <input type="file" id="dto-event-file-input" accept="image/*" class="hidden" onchange="handleDtoEventImageUpload(this.files[0])">
+                            </label>
+                        </div>
+                    </div>
+                    <input type="hidden" id="event-image-url" value="/static/images/bihu_dance.jpg">
+                    <div id="dto-event-img-status" class="hidden text-[11px] p-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-between">
+                        <span id="dto-event-img-status-text"></span>
+                        <button type="button" onclick="clearDtoEventImage()" class="text-xs text-red-600 hover:text-red-800 font-bold ml-2">Reset to Preset</button>
+                    </div>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Artists / Headline Performers (Comma-separated)</label>
+                    <input type="text" id="event-artists" placeholder="e.g. Papon, Local Folk Troupes, Classical Ensembles" class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Event Highlights (Comma-separated)</label>
+                    <input type="text" id="event-highlights" placeholder="e.g. Open-air headline concert, Ethnic food pavilions, Traditional handicraft expo" class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Description & Attractions *</label>
+                    <textarea id="event-desc" rows="3" required placeholder="Detailed overview of the event, activities, culture, food, and public transport access..." class="w-full px-3.5 py-2.5 text-xs bg-white border border-stone-300 rounded-xl focus:ring-2 focus:ring-emerald-600"></textarea>
+                </div>
+            </div>
+
+            <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-[11px] text-amber-900 flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-amber-700"></i>
+                <span>This event will immediately appear on the state-level public <strong>Events Portal (/events)</strong> and the homepage for tourist registration.</span>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeCreateEventModal()" class="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-xl">Cancel</button>
+                <button type="submit" id="create-event-submit-btn" class="px-5 py-2.5 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-xl shadow flex items-center gap-1.5">
+                    <i class="fa-solid fa-check"></i> Publish Official Event
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadDtoDashboard() {
+        try {
+            const res = await fetch('/api/dto/dashboard');
+            if (res.status === 401 || res.status === 403) {
+                window.location.href = '/auth/login';
+                return;
+            }
+            const data = await res.json();
+
+            document.getElementById('dto-jurisdiction').textContent = `DTO Office: ${data.district}`;
+            document.getElementById('dto-officer-info').textContent = `Presiding Officer: ${data.officer_name} | Assam Tourism Act 2024`;
+            document.getElementById('stat-pending-props').textContent = data.stats.pending_properties;
+            document.getElementById('stat-pending-pkgs').textContent = data.stats.pending_packages;
+            document.getElementById('stat-active-grvs').textContent = data.stats.active_grievances;
+            document.getElementById('stat-approved-total').textContent = data.stats.approved_properties + data.stats.approved_packages;
+
+            // Render Pending Properties
+            const propList = document.getElementById('dto-pending-props-list');
+            if (data.pending_property_list.length === 0) {
+                propList.innerHTML = '<div class="text-xs text-stone-400 py-3 text-center">No pending homestay applications in this district.</div>';
+            } else {
+                propList.innerHTML = data.pending_property_list.map(p => `
+                    <div class="p-4 rounded-xl border border-stone-200 bg-stone-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <div class="font-bold text-sm text-stone-900">${p.property_name}</div>
+                            <div class="text-xs text-stone-600 mt-0.5">
+                                Owner: <strong>${p.owner_name}</strong> | Type: ${p.property_type.toUpperCase()} | District: ${p.district_name}
+                            </div>
+                            <div class="text-[11px] text-stone-500 mt-1">Submitted on: ${p.created_at || 'Recently'}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="reviewProperty(${p.id}, 'approve')" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-check"></i> Approve & Publish
+                            </button>
+                            <button onclick="promptRejectProperty(${p.id})" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-800 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-xmark"></i> Reject
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Pending Packages
+            const pkgList = document.getElementById('dto-pending-pkgs-list');
+            if (data.pending_package_list.length === 0) {
+                pkgList.innerHTML = '<div class="text-xs text-stone-400 py-3 text-center">No pending guide packages.</div>';
+            } else {
+                pkgList.innerHTML = data.pending_package_list.map(p => `
+                    <div class="p-4 rounded-xl border border-stone-200 bg-stone-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <div class="font-bold text-sm text-stone-900">${p.package_name}</div>
+                            <div class="text-xs text-stone-600 mt-0.5">
+                                Guide: <strong>${p.guide_name}</strong> | Destination: ${p.destination} | Rate: ₹ ${p.price_per_person}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="reviewPackage(${p.id}, 'approve')" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-check"></i> Approve
+                            </button>
+                            <button onclick="promptRejectPackage(${p.id})" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-800 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-xmark"></i> Reject
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Grievances
+            const grvList = document.getElementById('dto-grievances-list');
+            if (data.grievance_list.length === 0) {
+                grvList.innerHTML = '<div class="text-xs text-stone-400 py-3 text-center">No active grievances in this jurisdiction.</div>';
+            } else {
+                grvList.innerHTML = data.grievance_list.map(g => `
+                    <div class="p-4 rounded-xl border border-stone-200 bg-stone-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-mono font-bold text-xs text-red-800">${g.grievance_number}</span>
+                                <span class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-[10px] font-bold uppercase">${g.status}</span>
+                            </div>
+                            <div class="font-bold text-sm text-stone-900">${g.category}</div>
+                            <div class="text-xs text-stone-600 mt-0.5">
+                                Complainant: <strong>${g.complainant}</strong> | Provider: <strong>${g.provider_name}</strong>
+                            </div>
+                        </div>
+                        <div>
+                            <button onclick="openDtoGrvModal(${g.id}, '${g.grievance_number}')" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-gavel"></i> Investigate & Decide
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+        } catch(e) {
+            console.error(e);
+        }
+    }
+    loadDtoDashboard();
+
+    // Property Approval / Rejection
+    async function reviewProperty(id, action, reason = null) {
+        try {
+            const res = await fetch(`/api/dto/properties/${id}/review`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, rejection_reason: reason })
+            });
+            if (res.ok) {
+                alert(`Homestay has been ${action.toUpperCase()}D.`);
+                loadDtoDashboard();
+            }
+        } catch(e) {
+            alert('Action failed.');
+        }
+    }
+
+    function promptRejectProperty(id) {
+        const reason = prompt('Please enter statutory reason for rejection:');
+        if (reason) reviewProperty(id, 'reject', reason);
+    }
+
+    // Package Approval / Rejection
+    async function reviewPackage(id, action, reason = null) {
+        try {
+            const res = await fetch(`/api/dto/guide-packages/${id}/review`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action, rejection_reason: reason })
+            });
+            if (res.ok) {
+                alert(`Guide package has been ${action.toUpperCase()}D.`);
+                loadDtoDashboard();
+            }
+        } catch(e) {
+            alert('Action failed.');
+        }
+    }
+
+    function promptRejectPackage(id) {
+        const reason = prompt('Please enter statutory reason for package rejection:');
+        if (reason) reviewPackage(id, 'reject', reason);
+    }
+
+    // Grievance Investigation Modal
+    function openDtoGrvModal(id, num) {
+        document.getElementById('modal-dto-grv-id').value = id;
+        document.getElementById('dto-grv-modal-num').textContent = `Decision on Case: ${num}`;
+        document.getElementById('dto-grv-modal').classList.remove('hidden');
+    }
+    function closeDtoGrvModal() {
+        document.getElementById('dto-grv-modal').classList.add('hidden');
+    }
+
+    document.getElementById('dto-grv-action-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const id = parseInt(document.getElementById('modal-dto-grv-id').value);
+        const decision = document.getElementById('modal-dto-decision').value;
+        const notes = document.getElementById('modal-dto-notes').value.trim();
+        const btn = document.getElementById('dto-grv-submit-btn');
+
+        btn.disabled = true;
+        btn.textContent = 'Enforcing Order & Notifying Tourist...';
+
+        try {
+            const res = await fetch(`/api/dto/grievances/${id}/investigate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    status: decision === 'resolved' ? 'resolved' : decision === 'escalate' ? 'escalated' : 'other_action',
+                    dto_decision: decision,
+                    dto_investigation_notes: notes,
+                    tourist_notified: true
+                })
+            });
+            if (res.ok) {
+                alert('Statutory determination recorded! Tourist notified of outcome.');
+                closeDtoGrvModal();
+                loadDtoDashboard();
+            } else {
+                alert('Could not record determination.');
+            }
+        } catch(e) {
+            alert('Connection error.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Record Decision & Notify Tourist';
+        }
+    });
+
+    // District Events Management
+    async function loadDtoEvents() {
+        const listEl = document.getElementById('dto-events-list');
+        try {
+            const res = await fetch('/api/dto/events');
+            if (res.ok) {
+                const events = await res.json();
+                document.getElementById('stat-district-events').textContent = events.length;
+
+                if (events.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="text-center py-8 bg-stone-50 rounded-xl border border-dashed border-stone-300">
+                            <i class="fa-solid fa-calendar-plus text-stone-300 text-3xl mb-2"></i>
+                            <div class="text-xs text-stone-500 font-bold">No official tourism events registered yet in this district.</div>
+                            <button onclick="openCreateEventModal()" class="mt-3 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold transition">
+                                Create First District Event
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = events.map(e => `
+                    <div class="p-4 rounded-xl border border-stone-200 bg-stone-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:bg-stone-100/60 transition">
+                        <div class="flex items-start sm:items-center gap-3.5 flex-1">
+                            <img src="${e.image_url || '/static/images/bihu_dance.jpg'}" alt="${e.title}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-stone-200 shadow-sm flex-shrink-0">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300">
+                                        ${e.category || 'Festival'}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-stone-200 text-stone-700">
+                                        <i class="fa-solid fa-calendar text-[9px] mr-1"></i>${e.dates || 'Upcoming 2026'}
+                                    </span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800">
+                                        ${e.ticket_price || 'Free Entry'}
+                                    </span>
+                                </div>
+                                <h4 class="font-black text-sm text-stone-900 leading-snug">${e.title}</h4>
+                                <div class="text-xs text-stone-600 mt-1 flex flex-wrap items-center gap-2">
+                                    <span><i class="fa-solid fa-location-dot text-emerald-700 mr-1"></i>${e.venue}</span>
+                                    <span>•</span>
+                                    <span><i class="fa-solid fa-building-columns text-stone-400 mr-1"></i>${e.organizer || 'DTO Office'}</span>
+                                </div>
+                                ${e.artists && e.artists.length ? `
+                                    <div class="text-[11px] text-stone-500 mt-1">
+                                        <i class="fa-solid fa-microphone text-amber-600 mr-1"></i><strong>Artists:</strong> ${Array.isArray(e.artists) ? e.artists.join(', ') : e.artists}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 self-end md:self-center">
+                            <a href="/events" target="_blank" class="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> View Public
+                            </a>
+                            <button onclick="deleteDtoEvent(${e.id})" class="px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-800 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-trash text-[10px]"></i> Cancel Event
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        } catch(e) {
+            console.error('Failed to load district events', e);
+        }
+    }
+
+    function openCreateEventModal() {
+        document.getElementById('dto-create-event-modal').classList.remove('hidden');
+    }
+
+    function closeCreateEventModal() {
+        document.getElementById('dto-create-event-modal').classList.add('hidden');
+    }
+
+    // DTO Event Image Handling
+    function onDtoEventPresetChanged() {
+        const val = document.getElementById('event-image-preset').value;
+        document.getElementById('event-image-url').value = val;
+    }
+
+    async function handleDtoEventImageUpload(file) {
+        if (!file) return;
+        const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+        if (!validTypes.includes(file.type)) {
+            alert('Please select a valid image file (JPG, PNG, WEBP).');
+            return;
+        }
+
+        const statusBox = document.getElementById('dto-event-img-status');
+        const statusText = document.getElementById('dto-event-img-status-text');
+        statusBox.classList.remove('hidden');
+        statusText.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Uploading ${file.name}...`;
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('category', 'event_images');
+
+        try {
+            const res = await fetch('/api/public/upload-image?category=event_images', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+            if (res.ok && data.url) {
+                document.getElementById('event-image-url').value = data.url;
+                statusText.innerHTML = `<i class="fa-solid fa-check text-emerald-700 mr-1"></i> Uploaded: <strong>${data.filename || file.name}</strong>`;
+            } else {
+                alert('Upload failed: ' + (data.detail || 'Server error'));
+                statusBox.classList.add('hidden');
+            }
+        } catch(e) {
+            alert('Upload error. Please try again.');
+            statusBox.classList.add('hidden');
+        }
+    }
+
+    function clearDtoEventImage() {
+        const preset = document.getElementById('event-image-preset').value;
+        document.getElementById('event-image-url').value = preset;
+        document.getElementById('dto-event-file-input').value = '';
+        document.getElementById('dto-event-img-status').classList.add('hidden');
+    }
+
+    // Submit New Event Form
+    document.getElementById('dto-create-event-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('create-event-submit-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publishing Event...';
+
+        const categoryVal = document.getElementById('event-category-select').value;
+        const [category, categoryCode] = categoryVal.split('|');
+
+        const payload = {
+            title: document.getElementById('event-title').value.trim(),
+            category: category,
+            category_code: categoryCode,
+            venue: document.getElementById('event-venue').value.trim(),
+            dates: document.getElementById('event-dates').value.trim(),
+            month: document.getElementById('event-month').value.trim().toUpperCase(),
+            day: document.getElementById('event-days').value.trim(),
+            ticket_price: document.getElementById('event-price').value.trim(),
+            image_url: document.getElementById('event-image-url').value,
+            artists: document.getElementById('event-artists').value.trim(),
+            highlights: document.getElementById('event-highlights').value.trim(),
+            description: document.getElementById('event-desc').value.trim()
+        };
+
+        try {
+            const res = await fetch('/api/dto/events', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                alert(data.message || 'Event published successfully! It is now live on the public events portal.');
+                document.getElementById('dto-create-event-form').reset();
+                closeCreateEventModal();
+                loadDtoEvents();
+            } else {
+                const err = await res.json();
+                alert('Failed to publish event: ' + (err.detail || 'Server error'));
+            }
+        } catch(err) {
+            alert('Network connection error.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Publish Official Event';
+        }
+    });
+
+    async function deleteDtoEvent(id) {
+        if (!confirm('Are you sure you want to cancel and remove this event from the public calendar?')) return;
+        try {
+            const res = await fetch(`/api/dto/events/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                alert('Event removed successfully.');
+                loadDtoEvents();
+            } else {
+                alert('Could not remove event.');
+            }
+        } catch(e) {
+            alert('Action failed.');
+        }
+    }
+
+    // Call on page load
+    loadDtoEvents();
+</script>
+{% endblock %}

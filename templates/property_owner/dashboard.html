@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Property Owner Dashboard - Assam Tourism Portal{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-stone-200 mb-8 gap-4">
+        <div>
+            <span class="text-xs font-bold text-amber-800 uppercase tracking-widest">Homestay & Property Portal</span>
+            <h1 class="text-3xl font-black text-stone-900" id="owner-name">Homestay Owner Dashboard</h1>
+            <p class="text-xs text-stone-500 mt-1" id="owner-sub">Assam Tourism Act 2024 • Property Verification & Bookings</p>
+        </div>
+        <div class="flex gap-2.5">
+            <a href="/property-owner/register-property" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> Register New Homestay
+            </a>
+            <a href="/properties" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+                <i class="fa-solid fa-hotel"></i> Public Listing
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-hotel"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-total-props">0</div>
+                <div class="text-xs text-stone-500 font-medium">Total Properties</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-certificate"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-approved-props">0</div>
+                <div class="text-xs text-stone-500 font-medium">Approved / Published</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-pending-props">0</div>
+                <div class="text-xs text-stone-500 font-medium">Under DTO Review</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-book-bookmark"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-bookings">0</div>
+                <div class="text-xs text-stone-500 font-medium">Total Stays Booked</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Properties List -->
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 mb-8">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+                <i class="fa-solid fa-house-circle-check text-emerald-700"></i> Registered Homestays & Stays
+            </h3>
+            <a href="/property-owner/register-property" class="text-xs font-bold text-emerald-700 hover:underline">+ Register Property</a>
+        </div>
+
+        <div id="owner-properties-container" class="space-y-4">
+            <div class="text-xs text-stone-400 py-6 text-center">Loading properties...</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadOwnerDashboard() {
+        try {
+            const res = await fetch('/api/property-owner/dashboard');
+            if (res.status === 401) {
+                window.location.href = '/auth/login';
+                return;
+            }
+            const data = await res.json();
+
+            document.getElementById('owner-name').textContent = `Welcome, ${data.owner.full_name}`;
+            document.getElementById('owner-sub').textContent = `Assam Tourism Act 2024 • District: ${data.owner.district || 'Assam'}`;
+            document.getElementById('stat-total-props').textContent = data.stats.total_properties;
+            document.getElementById('stat-approved-props').textContent = data.stats.approved_properties;
+            document.getElementById('stat-pending-props').textContent = data.stats.pending_properties;
+            document.getElementById('stat-bookings').textContent = data.stats.total_bookings;
+
+            const propDiv = document.getElementById('owner-properties-container');
+            if (data.properties.length === 0) {
+                propDiv.innerHTML = `
+                    <div class="p-8 text-center text-xs text-stone-500 bg-stone-50 rounded-xl">
+                        No properties registered yet. Click <a href="/property-owner/register-property" class="text-emerald-700 font-bold underline">Register New Homestay</a> to submit your application for statutory DTO review.
+                    </div>
+                `;
+            } else {
+                propDiv.innerHTML = data.properties.map(p => `
+                    <div class="p-4 rounded-xl border border-stone-200 bg-stone-50/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                                    p.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                                    p.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                                    'bg-amber-100 text-amber-800'
+                                }">
+                                    ${p.status === 'approved' ? 'Approved & Listed' : p.status === 'pending_dto' ? 'Pending DTO Review' : 'Rejected by DTO'}
+                                </span>
+                                <span class="text-xs text-stone-500 font-mono">${p.registration_number || 'Provisional'}</span>
+                            </div>
+                            <h4 class="font-bold text-base text-stone-900">${p.property_name}</h4>
+                            <div class="text-xs text-stone-600 mt-0.5">
+                                Type: <strong>${p.property_type.toUpperCase()}</strong> | District: <strong>${p.district_name || 'Assam'}</strong> | Rate: ₹ ${p.price_per_night.toLocaleString()} / night
+                            </div>
+                            ${p.rejection_reason ? `
+                                <div class="mt-2 text-xs text-red-700 bg-red-50 p-2.5 rounded border border-red-200">
+                                    <strong>DTO Statutory Remarks:</strong> ${p.rejection_reason}
+                                    <button onclick="resubmitProperty(${p.id})" class="ml-3 px-2 py-0.5 bg-red-700 text-white rounded text-[10px] font-bold hover:bg-red-800">Resubmit to DTO</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-mono font-bold text-stone-700">₹ ${p.price_per_night}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+    loadOwnerDashboard();
+
+    async function resubmitProperty(id) {
+        try {
+            const res = await fetch(`/api/property-owner/properties/${id}/resubmit`, { method: 'POST' });
+            if (res.ok) {
+                alert('Property resubmitted for DTO review!');
+                loadOwnerDashboard();
+            }
+        } catch(e) {
+            alert('Resubmission failed.');
+        }
+    }
+</script>
+{% endblock %}

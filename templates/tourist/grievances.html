@@ -1,0 +1,567 @@
+{% extends "base.html" %}
+
+{% block title %}Tourist Grievance Redressal (Section 8) - Assam Tourism Portal{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-stone-200 mb-8 gap-4">
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-widest bg-amber-700 text-white shadow-sm">
+                    CONSUMER PROTECTION & ENFORCEMENT
+                </span>
+                <span class="text-xs text-stone-500 font-semibold">Assam Tourism Act 2024 • Section 8 & 9</span>
+            </div>
+            <h1 class="text-3xl font-black text-stone-900 mt-1">Tourist Grievance Redressal Portal</h1>
+            <p class="text-xs text-stone-500 mt-1">
+                Lodge formal complaints regarding homestays, tour guides, river cruises, safaris, and tourism service providers. All grievances are routed to the District Tourism Officer (DTO) for statutory investigation.
+            </p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="#file-grievance-section" class="px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation"></i> File New Grievance
+            </a>
+            <a href="/tourist/dashboard" class="px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white rounded-xl text-xs font-bold shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i> My Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Statutory Workflow Visual Progression -->
+    <div class="bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-stone-100 p-6 rounded-3xl border border-stone-200 mb-10 shadow-xs">
+        <div class="flex justify-between items-center mb-4">
+            <h4 class="text-xs font-black text-stone-900 uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-diagram-project text-emerald-700"></i> Statutory Redressal Progression Workflow (Act 2024)
+            </h4>
+            <span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">Legal Process</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center text-xs">
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+                <div class="text-emerald-700 font-bold mb-1 text-[11px]"><i class="fa-solid fa-receipt"></i> Step 1</div>
+                <div class="font-bold text-stone-800">Booking / Service</div>
+                <div class="text-[10px] text-stone-400 mt-1">Service used or disputed</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+                <div class="text-amber-700 font-bold mb-1 text-[11px]"><i class="fa-solid fa-file-signature"></i> Step 2</div>
+                <div class="font-bold text-stone-800">File Grievance</div>
+                <div class="text-[10px] text-stone-400 mt-1">Submit narrative & facts</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+                <div class="text-sky-700 font-bold mb-1 text-[11px]"><i class="fa-solid fa-building-user"></i> Step 3</div>
+                <div class="font-bold text-stone-800">Identify Provider</div>
+                <div class="text-[10px] text-stone-400 mt-1">Homestay, Guide, Operator</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+                <div class="text-purple-700 font-bold mb-1 text-[11px]"><i class="fa-solid fa-map-location-dot"></i> Step 4</div>
+                <div class="font-bold text-stone-800">Identify District</div>
+                <div class="text-[10px] text-stone-400 mt-1">1 of 35 jurisdictions</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+                <div class="text-indigo-700 font-bold mb-1 text-[11px]"><i class="fa-solid fa-user-shield"></i> Step 5</div>
+                <div class="font-bold text-stone-800">DTO Investigation</div>
+                <div class="text-[10px] text-stone-400 mt-1">Officer evidence inquiry</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-xs flex flex-col justify-between">
+                <div class="text-rose-700 font-bold mb-1 text-[11px]"><i class="fa-solid fa-bell"></i> Step 6</div>
+                <div class="font-bold text-stone-800">Decision & Notification</div>
+                <div class="text-[10px] text-stone-400 mt-1">Complainant notified</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Toast / Alert -->
+    <div id="grievance-success-alert" class="hidden mb-8 p-5 bg-emerald-50 border border-emerald-300 rounded-3xl text-xs text-emerald-900 shadow-md">
+        <div class="flex items-start gap-3">
+            <i class="fa-solid fa-circle-check text-emerald-600 text-2xl mt-0.5"></i>
+            <div class="space-y-1">
+                <h4 class="font-black text-sm text-emerald-950" id="success-grv-title">Statutory Grievance Lodged Successfully</h4>
+                <p id="success-grv-body" class="text-stone-700">
+                    Your complaint has been registered and officially routed to the responsible District Tourism Officer.
+                </p>
+                <div class="pt-2 flex flex-wrap gap-2 text-[11px] font-mono">
+                    <span id="success-grv-number" class="px-2.5 py-1 bg-white border border-emerald-300 rounded-lg font-bold text-emerald-900"></span>
+                    <span id="success-grv-desk" class="px-2.5 py-1 bg-white border border-emerald-300 rounded-lg font-bold text-stone-800"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unauthenticated Banner (if not logged in) -->
+    <div id="unauth-banner" class="hidden mb-8 p-6 bg-amber-50 border border-amber-300 rounded-3xl text-xs text-amber-900 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <i class="fa-solid fa-lock text-amber-600 text-2xl"></i>
+            <div>
+                <div class="font-bold text-sm text-amber-950">Authentication Required to Lodge a Grievance</div>
+                <div class="text-stone-600">Please sign in with your account so the District Tourism Officer can securely record your case and notify you.</div>
+            </div>
+        </div>
+        <a href="/auth/login" class="px-5 py-2.5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl font-bold shadow transition whitespace-nowrap">
+            <i class="fa-solid fa-right-to-bracket mr-1"></i> Log In to File Grievance
+        </a>
+    </div>
+
+    <!-- Main Grid: Section A (Form for Users) & Section B (Status Tracking) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- LEFT: THE STATUTORY GRIEVANCE FORM (7 cols) -->
+        <div class="lg:col-span-7" id="file-grievance-section">
+            <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden p-6 sm:p-8">
+                <div class="border-b border-stone-100 pb-5 mb-6">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 text-[10px] font-black uppercase tracking-wider mb-1.5">
+                        <i class="fa-solid fa-pen-to-square"></i> Form 3 • Statutory Consumer Dispute
+                    </div>
+                    <h2 class="text-2xl font-black text-stone-900">Lodge Your Grievance</h2>
+                    <p class="text-xs text-stone-500 mt-1">
+                        Fill in the details below. Our routing engine automatically identifies the provider and district desk for legal adjudication.
+                    </p>
+                </div>
+
+                <form id="public-grievance-form" onsubmit="submitUserGrievance(event)" class="space-y-5 text-xs">
+                    <div id="form-error" class="hidden p-3.5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700 font-medium"></div>
+
+                    <!-- Step 1: Filing Mode Selection -->
+                    <div>
+                        <label class="block font-bold text-stone-700 uppercase tracking-wider mb-2">Complaint Basis / Source *</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition" id="label-mode-booking">
+                                <input type="radio" name="filing_mode" value="booking" checked onchange="toggleFilingMode()" class="text-emerald-700 focus:ring-emerald-600">
+                                <div>
+                                    <div class="font-bold text-stone-900">Link to Portal Booking</div>
+                                    <div class="text-[10px] text-stone-400">Select an existing reservation</div>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition border-stone-200 bg-stone-50/50" id="label-mode-direct">
+                                <input type="radio" name="filing_mode" value="direct" onchange="toggleFilingMode()" class="text-emerald-700 focus:ring-emerald-600">
+                                <div>
+                                    <div class="font-bold text-stone-900">Direct / Other Provider</div>
+                                    <div class="text-[10px] text-stone-400">Specify district and provider</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- MODE A: Select from My Bookings -->
+                    <div id="section-mode-booking" class="space-y-3 p-4 bg-stone-50/70 border border-stone-200 rounded-2xl">
+                        <label class="block font-bold text-stone-700 uppercase tracking-wider">Select Your Booking *</label>
+                        <select id="grv-booking-select" onchange="onBookingSelected()" class="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none font-medium">
+                            <option value="">Loading your bookings...</option>
+                        </select>
+                        <div id="selected-booking-preview" class="hidden p-3 bg-white border border-stone-200 rounded-xl space-y-1">
+                            <div class="flex justify-between items-center text-[11px]">
+                                <span class="font-bold text-stone-900" id="preview-booking-title"></span>
+                                <span class="font-mono text-emerald-800 font-bold" id="preview-booking-ref"></span>
+                            </div>
+                            <div class="text-stone-500 text-[10px]" id="preview-booking-meta"></div>
+                        </div>
+                    </div>
+
+                    <!-- MODE B: Direct Provider & District Selection -->
+                    <div id="section-mode-direct" class="hidden space-y-4 p-4 bg-amber-50/40 border border-amber-200 rounded-2xl">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-stone-700 uppercase tracking-wider mb-1">Service Type *</label>
+                                <select id="grv-service-type" class="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                                    <option value="property">Homestay / Hotel / Cottage</option>
+                                    <option value="guide">Tour Guide / Package Operator</option>
+                                    <option value="safari">Jeep / Elephant Wildlife Safari</option>
+                                    <option value="cruise">Brahmaputra Boat / River Cruise</option>
+                                    <option value="transport">Tourism Taxi / Shuttle</option>
+                                    <option value="facility">Tourism Attraction / Facility</option>
+                                    <option value="other">Other Tourism Service</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold text-stone-700 uppercase tracking-wider mb-1">Provider / Business Name *</label>
+                                <input type="text" id="grv-provider-name" placeholder="e.g. Kaziranga Eco Hut, Boat Service" class="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold text-stone-700 uppercase tracking-wider mb-1">Incident District (Assam) *</label>
+                            <select id="grv-district-select" onchange="onDirectDistrictSelected()" class="w-full px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                                <option value="">Select from 35 Assam Administrative Districts...</option>
+                            </select>
+                            <div id="district-routing-feedback" class="hidden mt-2 p-2 bg-indigo-50 border border-indigo-200 rounded-xl text-indigo-900 text-[11px] font-semibold flex items-center gap-2">
+                                <i class="fa-solid fa-route text-indigo-600"></i>
+                                <span id="district-routing-text"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Grievance Category -->
+                    <div>
+                        <label class="block font-bold text-stone-700 uppercase tracking-wider mb-1">Category of Discrepancy *</label>
+                        <select id="grv-category" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="">Select primary issue category...</option>
+                            <option value="Tariff Violation / Overcharging">Tariff Violation / Overcharging above published rate</option>
+                            <option value="Substandard / Unhygienic Accommodation">Substandard / Unhygienic Accommodation (Form 1 rules)</option>
+                            <option value="Breach of Agreed Service / False Advertising">Breach of Agreed Service / Misleading Package Details</option>
+                            <option value="Guide Misbehavior / Negligence">Guide Misbehavior / Professional Negligence</option>
+                            <option value="Safety Protocol Violation / No First Aid">Safety Protocol Violation / No Emergency Support</option>
+                            <option value="Unregistered / Fake Operator">Unregistered / Unauthorized Tourism Operator</option>
+                            <option value="Service Cancellation / Refusal of Refund">Arbitrary Cancellation / Withheld Refund</option>
+                            <option value="Other Consumer Discrepancy">Other Statutory Consumer Discrepancy</option>
+                        </select>
+                    </div>
+
+                    <!-- Step 3: Detailed Description -->
+                    <div>
+                        <label class="block font-bold text-stone-700 uppercase tracking-wider mb-1">
+                            Statement of Facts & Detailed Complaint *
+                        </label>
+                        <textarea id="grv-description" required rows="5" placeholder="Please specify the date of incident, exact location, what transpired, names of persons involved, and financial loss incurred..." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none leading-relaxed"></textarea>
+                        <span class="text-[10px] text-stone-400">Be concise and objective. This statement will be officially reviewed by the District Tourism Officer.</span>
+                    </div>
+
+                    <!-- Step 4: Remedy Sought & Legal Declaration -->
+                    <div>
+                        <label class="block font-bold text-stone-700 uppercase tracking-wider mb-1">Remedy / Action Sought</label>
+                        <select id="grv-relief-sought" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="refund">Full / Partial Refund & Price Rectification</option>
+                            <option value="inspection">Official DTO Inspection & Corrective Order on Provider</option>
+                            <option value="apology">Written Apology from Service Provider</option>
+                            <option value="license_review">Statutory License Suspension / Penalty under Tourism Act</option>
+                            <option value="other">Other Resolution as deemed appropriate by DTO</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-2">
+                        <label class="flex items-start gap-2.5 cursor-pointer text-stone-600">
+                            <input type="checkbox" id="grv-declaration" required class="mt-0.5 text-emerald-700 rounded focus:ring-emerald-600">
+                            <span class="text-[11px] leading-tight">
+                                I solemnly declare that the facts stated above are true to the best of my knowledge under Section 8 of the Assam Tourism (Development and Registration) Act, 2024.
+                            </span>
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-3">
+                        <button type="submit" id="btn-submit-grievance" class="w-full py-3 px-5 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Grievance to District Tourism Officer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT: TRACK MY FILED COMPLAINTS (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white rounded-3xl border border-stone-200 shadow-sm overflow-hidden p-6">
+                <div class="flex justify-between items-center pb-4 border-b border-stone-100 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                            <i class="fa-solid fa-scale-balanced text-amber-700"></i> Your Filed Grievances
+                        </h3>
+                        <p class="text-[11px] text-stone-500">Live statutory status & DTO resolution notes</p>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-xs" id="user-grv-count">0 Cases</span>
+                </div>
+
+                <div id="user-grievance-list" class="space-y-4">
+                    <div class="text-center py-8 text-xs text-stone-400">
+                        <i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Loading your grievance records...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legal Consumer Protection Reference Note -->
+            <div class="bg-stone-900 text-stone-300 p-6 rounded-3xl border border-stone-800 text-xs space-y-2.5">
+                <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                    <i class="fa-solid fa-scale-balanced"></i> Statutory Protection Guarantee
+                </div>
+                <p class="text-[11px] text-stone-400 leading-relaxed">
+                    Under Section 8 & Section 9 of the Assam Tourism Act 2024, the District Tourism Officer has statutory powers to summon providers, demand refunds for overcharging, suspend licenses of non-compliant homestays, and ensure consumer redressal.
+                </p>
+                <div class="text-[10px] text-stone-500 border-t border-stone-800 pt-2 font-mono">
+                    Directorate of Tourism, Government of Assam, Dispur
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let userBookings = [];
+    let stateDistricts = [];
+    let userGrievances = [];
+
+    async function initGrievancePortal() {
+        // 1. Check user login session
+        try {
+            const meRes = await fetch('/api/auth/me');
+            if (!meRes.ok) {
+                document.getElementById('unauth-banner').classList.remove('hidden');
+                document.getElementById('file-grievance-section').classList.add('opacity-50', 'pointer-events-none');
+                document.getElementById('user-grievance-list').innerHTML = `
+                    <div class="text-center py-8 text-xs text-stone-400">
+                        <i class="fa-solid fa-lock text-xl text-stone-300 mb-2"></i><br>
+                        Please log in to view your filed complaints.
+                    </div>
+                `;
+                return;
+            }
+        } catch(e) {}
+
+        // 2. Load Districts
+        loadDistricts();
+
+        // 3. Load User Bookings (for Mode A)
+        loadUserBookings();
+
+        // 4. Load Filed Grievances
+        loadUserGrievances();
+    }
+    initGrievancePortal();
+
+    // Mode Toggle (Booking vs Direct)
+    function toggleFilingMode() {
+        const mode = document.querySelector('input[name="filing_mode"]:checked').value;
+        const bSection = document.getElementById('section-mode-booking');
+        const dSection = document.getElementById('section-mode-direct');
+        const bLabel = document.getElementById('label-mode-booking');
+        const dLabel = document.getElementById('label-mode-direct');
+
+        if (mode === 'booking') {
+            bSection.classList.remove('hidden');
+            dSection.classList.add('hidden');
+            bLabel.className = 'flex items-center gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition border-emerald-600 bg-emerald-50/40';
+            dLabel.className = 'flex items-center gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition border-stone-200 bg-stone-50/50';
+        } else {
+            bSection.classList.add('hidden');
+            dSection.classList.remove('hidden');
+            bLabel.className = 'flex items-center gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition border-stone-200 bg-stone-50/50';
+            dLabel.className = 'flex items-center gap-2.5 p-3 rounded-2xl border-2 cursor-pointer transition border-amber-600 bg-amber-50/40';
+        }
+    }
+    toggleFilingMode();
+
+    // Load 35 Assam Districts
+    async function loadDistricts() {
+        try {
+            const res = await fetch('/api/admin/districts');
+            if (res.ok) {
+                stateDistricts = await res.json();
+                const sel = document.getElementById('grv-district-select');
+                sel.innerHTML = '<option value="">Select from 35 Assam Administrative Districts...</option>' +
+                    stateDistricts.map(d => `<option value="${d.id}" data-name="${d.name}" data-code="${d.code}" data-office="${d.dto_office_name}">${d.name} (${d.code})</option>`).join('');
+            }
+        } catch(e) {}
+    }
+
+    function onDirectDistrictSelected() {
+        const sel = document.getElementById('grv-district-select');
+        const opt = sel.options[sel.selectedIndex];
+        const fb = document.getElementById('district-routing-feedback');
+        const text = document.getElementById('district-routing-text');
+
+        if (opt && opt.value) {
+            const dName = opt.getAttribute('data-name');
+            const dOffice = opt.getAttribute('data-office') || `DTO ${dName} Office`;
+            text.textContent = `Auto-Identified District: ${dName} -> Will route directly to ${dOffice}`;
+            fb.classList.remove('hidden');
+        } else {
+            fb.classList.add('hidden');
+        }
+    }
+
+    // Load User Bookings
+    async function loadUserBookings() {
+        try {
+            const res = await fetch('/api/tourist/bookings');
+            if (res.ok) {
+                userBookings = await res.json();
+                const sel = document.getElementById('grv-booking-select');
+                if (userBookings.length === 0) {
+                    sel.innerHTML = '<option value="">No bookings found in your account</option>';
+                    // Auto-switch to direct mode if no bookings
+                    document.querySelector('input[name="filing_mode"][value="direct"]').checked = true;
+                    toggleFilingMode();
+                } else {
+                    sel.innerHTML = '<option value="">Select which booking experienced the issue...</option>' +
+                        userBookings.map(b => `<option value="${b.id}">${b.booking_reference} - ${b.service_title} (${b.provider_name})</option>`).join('');
+                }
+            }
+        } catch(e) {}
+    }
+
+    function onBookingSelected() {
+        const bId = parseInt(document.getElementById('grv-booking-select').value);
+        const prev = document.getElementById('selected-booking-preview');
+        if (!bId) {
+            prev.classList.add('hidden');
+            return;
+        }
+
+        const b = userBookings.find(x => x.id === bId);
+        if (b) {
+            document.getElementById('preview-booking-title').textContent = b.service_title;
+            document.getElementById('preview-booking-ref').textContent = b.booking_reference;
+            document.getElementById('preview-booking-meta').innerHTML = `
+                Provider: <strong>${b.provider_name}</strong> | Type: <strong>${b.booking_type}</strong> | Dates: ${b.start_date} to ${b.end_date}
+            `;
+            prev.classList.remove('hidden');
+        }
+    }
+
+    // Submit Grievance
+    async function submitUserGrievance(e) {
+        e.preventDefault();
+        const errDiv = document.getElementById('form-error');
+        const btn = document.getElementById('btn-submit-grievance');
+        errDiv.classList.add('hidden');
+
+        const mode = document.querySelector('input[name="filing_mode"]:checked').value;
+        const category = document.getElementById('grv-category').value;
+        const description = document.getElementById('grv-description').value.trim();
+
+        if (description.length < 15) {
+            errDiv.textContent = 'Please provide a more detailed statement of facts (minimum 15 characters).';
+            errDiv.classList.remove('hidden');
+            return;
+        }
+
+        const payload = {
+            category,
+            description
+        };
+
+        if (mode === 'booking') {
+            const bookingId = parseInt(document.getElementById('grv-booking-select').value);
+            if (!bookingId) {
+                errDiv.textContent = 'Please select which booking you are filing this grievance against.';
+                errDiv.classList.remove('hidden');
+                return;
+            }
+            payload.booking_id = bookingId;
+        } else {
+            const districtId = parseInt(document.getElementById('grv-district-select').value);
+            const providerName = document.getElementById('grv-provider-name').value.trim();
+            const serviceType = document.getElementById('grv-service-type').value;
+
+            if (!districtId) {
+                errDiv.textContent = 'Please select the Assam district where the incident occurred.';
+                errDiv.classList.remove('hidden');
+                return;
+            }
+            if (!providerName) {
+                errDiv.textContent = 'Please provide the name of the service provider, homestay, or operator.';
+                errDiv.classList.remove('hidden');
+                return;
+            }
+
+            payload.district_id = districtId;
+            payload.provider_name = providerName;
+            payload.service_type = serviceType;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Routing to DTO Desk...';
+
+        try {
+            const res = await fetch('/api/grievances', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                // Show success toast
+                const toast = document.getElementById('grievance-success-alert');
+                document.getElementById('success-grv-number').textContent = `Case: ${data.grievance_number}`;
+                document.getElementById('success-grv-desk').textContent = `Assigned Desk: ${data.district ? data.district.name : 'Identified'} DTO`;
+                document.getElementById('success-grv-body').textContent = `Your grievance against '${data.provider_name}' has been lodged under Section 8 of the Assam Tourism Act, 2024. The DTO investigation has commenced.`;
+                toast.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                // Reset form
+                document.getElementById('public-grievance-form').reset();
+                document.getElementById('selected-booking-preview').classList.add('hidden');
+                document.getElementById('district-routing-feedback').classList.add('hidden');
+                toggleFilingMode();
+
+                // Refresh user grievance list
+                loadUserGrievances();
+            } else {
+                errDiv.textContent = data.detail || 'Could not register grievance. Please verify fields.';
+                errDiv.classList.remove('hidden');
+            }
+        } catch(err) {
+            errDiv.textContent = 'Failed to connect to official grievance service.';
+            errDiv.classList.remove('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> Submit Grievance to District Tourism Officer';
+        }
+    }
+
+    // Load & Render User's Grievances
+    async function loadUserGrievances() {
+        try {
+            const res = await fetch('/api/grievances/my');
+            if (res.ok) {
+                userGrievances = await res.json();
+                document.getElementById('user-grv-count').textContent = `${userGrievances.length} Cases`;
+                renderUserGrievanceList(userGrievances);
+            }
+        } catch(e) {}
+    }
+
+    function renderUserGrievanceList(list) {
+        const div = document.getElementById('user-grievance-list');
+        if (!list || list.length === 0) {
+            div.innerHTML = `
+                <div class="text-center py-8 text-xs text-stone-400">
+                    <i class="fa-solid fa-shield-check text-3xl text-emerald-500 mb-2"></i><br>
+                    <span class="font-bold text-stone-700">No active complaints filed.</span><br>
+                    <span class="text-stone-400 text-[11px]">Any disputes submitted will appear here with live DTO tracking.</span>
+                </div>
+            `;
+            return;
+        }
+
+        const badges = {
+            resolved: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            investigating: 'bg-amber-100 text-amber-800 border-amber-200',
+            escalated: 'bg-purple-100 text-purple-800 border-purple-200',
+            other_action: 'bg-rose-100 text-rose-800 border-rose-200'
+        };
+
+        div.innerHTML = list.map(g => `
+            <div class="p-4 rounded-2xl border border-stone-200 bg-stone-50/60 space-y-2 hover:bg-stone-50 transition text-xs">
+                <div class="flex justify-between items-center">
+                    <span class="font-mono font-black text-amber-900">${g.grievance_number}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${badges[g.status] || 'bg-stone-100 text-stone-700'}">
+                        ${g.status.replace('_', ' ')}
+                    </span>
+                </div>
+
+                <div class="font-bold text-stone-900 text-[13px]">${g.category}</div>
+                <div class="text-stone-600 text-[11px]">
+                    Provider: <strong>${g.provider_name}</strong> • Desk: <strong>${g.district ? g.district.name : 'Assam'} DTO</strong>
+                </div>
+
+                <div class="text-stone-600 text-[11px] bg-white p-2.5 rounded-xl border border-stone-200">
+                    "${g.description.length > 120 ? g.description.substring(0, 120) + '...' : g.description}"
+                </div>
+
+                ${g.dto_decision ? `
+                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-[11px] space-y-1">
+                        <div class="font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-stamp text-emerald-700"></i> DTO Determination: ${g.dto_decision.toUpperCase()}
+                        </div>
+                        <div class="text-stone-700">${g.dto_investigation_notes || 'Case concluded.'}</div>
+                    </div>
+                ` : `
+                    <div class="text-[10px] text-amber-800 flex items-center gap-1.5 pt-1">
+                        <i class="fa-solid fa-clock-rotate-left fa-spin text-amber-600"></i>
+                        <span>Under active investigation by District Tourism Officer.</span>
+                    </div>
+                `}
+            </div>
+        `).join('');
+    }
+</script>
+{% endblock %}

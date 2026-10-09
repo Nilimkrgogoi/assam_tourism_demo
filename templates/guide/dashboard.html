@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Guide Dashboard - Awesome Assam Portal{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-stone-200 mb-8 gap-4">
+        <div>
+            <span class="text-xs font-bold text-sky-800 uppercase tracking-widest">Certified Guide Portal</span>
+            <h1 class="text-3xl font-black text-stone-900" id="guide-name">Guide Dashboard</h1>
+            <p class="text-xs text-stone-500 mt-1" id="guide-sub">Manage your guide profile, submitted packages, and tourist bookings.</p>
+        </div>
+        <div class="flex gap-2.5">
+            <a href="/guide/add-service" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> Add Guide Package
+            </a>
+            <a href="/guide/profile" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+                <i class="fa-solid fa-id-card"></i> View Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-box-archive"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-total-pkgs">0</div>
+                <div class="text-xs text-stone-500 font-medium">Total Packages</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-certificate"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-approved-pkgs">0</div>
+                <div class="text-xs text-stone-500 font-medium">Approved / Published</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-pending-pkgs">0</div>
+                <div class="text-xs text-stone-500 font-medium">Pending DTO Review</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-bookings">0</div>
+                <div class="text-xs text-stone-500 font-medium">Tourist Bookings</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Packages List -->
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 mb-8">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+                <i class="fa-solid fa-map-location-dot text-emerald-700"></i> Your Tour Packages & Services
+            </h3>
+            <a href="/guide/add-service" class="text-xs font-bold text-emerald-700 hover:underline">+ New Service</a>
+        </div>
+
+        <div id="guide-packages-container" class="space-y-4">
+            <div class="text-xs text-stone-400 py-6 text-center">Loading packages...</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadGuideDashboard() {
+        try {
+            const res = await fetch('/api/guide/dashboard');
+            if (res.status === 401) {
+                window.location.href = '/auth/login';
+                return;
+            }
+            const data = await res.json();
+
+            document.getElementById('guide-name').textContent = `Welcome, ${data.guide.full_name}`;
+            document.getElementById('guide-sub').textContent = `Assam Registration Ref: ${data.guide.registration_number} | Jurisdiction: ${data.guide.district || 'Assam'}`;
+            document.getElementById('stat-total-pkgs').textContent = data.stats.total_packages;
+            document.getElementById('stat-approved-pkgs').textContent = data.stats.approved_packages;
+            document.getElementById('stat-pending-pkgs').textContent = data.stats.pending_packages;
+            document.getElementById('stat-bookings').textContent = data.stats.total_bookings;
+
+            const pkgDiv = document.getElementById('guide-packages-container');
+            if (data.packages.length === 0) {
+                pkgDiv.innerHTML = `
+                    <div class="p-8 text-center text-xs text-stone-500 bg-stone-50 rounded-xl">
+                        No packages created yet. Click <a href="/guide/add-service" class="text-emerald-700 font-bold underline">Add Guide Package</a> to submit your first service for DTO approval.
+                    </div>
+                `;
+            } else {
+                pkgDiv.innerHTML = data.packages.map(p => `
+                    <div class="p-4 rounded-xl border border-stone-200 bg-stone-50/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                                    p.status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
+                                    p.status === 'rejected' ? 'bg-red-100 text-red-800' :
+                                    'bg-amber-100 text-amber-800'
+                                }">
+                                    ${p.status === 'approved' ? 'Approved & Published' : p.status === 'pending_dto' ? 'Pending DTO Review' : 'Rejected by DTO'}
+                                </span>
+                                <span class="text-xs text-stone-500">• ${p.duration}</span>
+                            </div>
+                            <h4 class="font-bold text-base text-stone-900">${p.package_name}</h4>
+                            <div class="text-xs text-stone-600 mt-0.5">Destination: <strong>${p.destination}</strong> | Rate: ₹ ${p.price_per_person.toLocaleString()} / person</div>
+                            ${p.rejection_reason ? `
+                                <div class="mt-2 text-xs text-red-700 bg-red-50 p-2 rounded border border-red-200">
+                                    <strong>DTO Feedback:</strong> ${p.rejection_reason}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-mono font-bold text-stone-700">₹ ${p.price_per_person}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+    loadGuideDashboard();
+</script>
+{% endblock %}

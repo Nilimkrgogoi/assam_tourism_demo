@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Awesome Assam - Department of Tourism, Govt. of Assam{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/Seal_of_Assam.svg">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0F5132;
+            --primary-dark: #0A3622;
+            --assam-red: #B91C1C;
+            --assam-gold: #D97706;
+            --base-font-size: 16px;
+            color-scheme: light;
+        }
+        html {
+            font-size: var(--base-font-size);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+            color-scheme: light;
+        }
+        input, select, textarea, option, optgroup {
+            color: #1c1917 !important;
+            background-color: #ffffff;
+            color-scheme: light !important;
+        }
+        select option {
+            color: #1c1917 !important;
+            background-color: #ffffff !important;
+        }
+        .lang-as {
+            font-family: 'Noto Serif Bengali', sans-serif;
+        }
+        .gamusa-border {
+            background: repeating-linear-gradient(
+                90deg,
+                #b91c1c,
+                #b91c1c 12px,
+                #ffffff 12px,
+                #ffffff 16px,
+                #b91c1c 16px,
+                #b91c1c 20px,
+                #ffffff 20px,
+                #ffffff 32px
+            );
+            height: 6px;
+        }
+        .hero-pattern {
+            background-color: #064e3b;
+            background-image: radial-gradient(#047857 0.75px, transparent 0.75px), radial-gradient(#047857 0.75px, #064e3b 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-stone-50 text-stone-800 flex flex-col min-h-screen">
+
+    <!-- Top Gov Accessibility Bar -->
+    <div class="bg-stone-900 text-stone-300 text-xs px-4 py-1.5 border-b border-stone-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1 font-semibold text-emerald-400">
+                    <i class="fa-solid fa-landmark"></i> <span data-i18n="gov_assam">Government of Assam</span>
+                </span>
+                <span class="text-stone-600">|</span>
+                <span class="hidden sm:inline" data-i18n="dept_tourism">Department of Tourism</span>
+                <span class="text-stone-600 hidden sm:inline">|</span>
+                <span class="hidden md:inline"><i class="fa-solid fa-phone text-emerald-400 mr-1"></i> <span data-i18n="helpline_bar">Helpline: 1800-345-3841</span></span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <!-- Accessibility Zoom Buttons -->
+                <div class="flex items-center bg-stone-800 rounded px-1.5 py-0.5 text-stone-200">
+                    <span class="text-stone-400 mr-1 text-[11px]"><i class="fa-solid fa-text-height"></i></span>
+                    <button id="zoom-out-btn" title="Decrease Font Size" class="px-1.5 hover:text-emerald-400 font-bold transition">A-</button>
+                    <button id="zoom-reset-btn" title="Reset Font Size" class="px-1.5 hover:text-emerald-400 font-semibold border-x border-stone-700 transition">A</button>
+                    <button id="zoom-in-btn" title="Increase Font Size" class="px-1.5 hover:text-emerald-400 font-bold transition">A+</button>
+                </div>
+
+                <!-- Language Toggle -->
+                <div class="flex items-center bg-stone-800 rounded overflow-hidden p-0.5">
+                    <button id="lang-en-btn" onclick="setLanguage('en')" class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-600 text-white transition">EN</button>
+                    <button id="lang-as-btn" onclick="setLanguage('as')" class="px-2 py-0.5 rounded text-xs font-semibold text-stone-300 hover:text-white transition">অসমীয়া</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gamusa Decorative Header Ribbon -->
+    <div class="gamusa-border"></div>
+
+    <!-- Main Navigation Header -->
+    <header class="bg-white/95 backdrop-blur shadow-sm sticky top-0 z-50 border-b border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
+            <!-- Brand Logo -->
+            <a href="/" class="flex items-center gap-3.5 group">
+                <img src="/static/images/Seal_of_Assam.svg" alt="Emblem of Assam" class="h-14 w-auto group-hover:scale-105 transition-transform drop-shadow-sm">
+                <div class="border-l-2 border-emerald-800 pl-3">
+                    <div class="font-black text-xl tracking-tight text-emerald-950 flex items-center gap-1.5">
+                        <span data-i18n="brand_title">AWESOME ASSAM</span>
+                        <span class="text-xs font-bold uppercase tracking-widest px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded" data-i18n="brand_badge">Official</span>
+                    </div>
+                    <div class="text-xs text-stone-600 font-medium tracking-wide" data-i18n="portal_sub">
+                        Department of Tourism • Tourism Act 2024 Portal
+                    </div>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden lg:flex items-center gap-5 text-sm font-semibold text-stone-700 whitespace-nowrap">
+                <a href="/" class="hover:text-emerald-700 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-house text-emerald-600"></i> <span data-i18n="nav_home">Home</span>
+                </a>
+                <a href="/destinations" class="hover:text-emerald-700 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-map-location-dot text-emerald-600"></i> <span data-i18n="nav_dest">Destinations</span>
+                </a>
+                <a href="/properties" class="hover:text-emerald-700 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-hotel text-emerald-600"></i> <span data-i18n="nav_stays">Homestays</span>
+                </a>
+                <a href="/guides" class="hover:text-emerald-700 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-compass text-emerald-600"></i> <span data-i18n="nav_guides">Guides</span>
+                </a>
+                <a href="/events" class="hover:text-emerald-700 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-calendar-days text-emerald-600"></i> <span data-i18n="nav_events">Events</span>
+                </a>
+                <a href="/#districts-section" class="hover:text-emerald-700 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-map text-emerald-600"></i> <span data-i18n="nav_districts">Districts</span>
+                </a>
+                <a href="/grievances" class="hover:text-amber-700 transition flex items-center gap-1.5 whitespace-nowrap font-bold">
+                    <i class="fa-solid fa-scale-balanced text-amber-600"></i> <span data-i18n="nav_grievances">Grievances</span>
+                </a>
+            </nav>
+
+            <!-- User Auth Controls -->
+            <div id="auth-nav-container" class="flex items-center gap-3">
+                <a href="/auth/login" class="px-4 py-2 text-sm font-semibold text-emerald-900 hover:text-emerald-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="btn_login">Login</span>
+                </a>
+                <a href="/auth/register" class="px-4 py-2 text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg shadow-sm hover:shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-plus"></i> <span data-i18n="btn_register">Register</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Page Content -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- State Tourism Footer -->
+    <footer class="bg-stone-900 text-stone-300 pt-12 pb-6 border-t-4 border-emerald-700 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-stone-800">
+                <!-- Col 1: Government -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <img src="/static/images/Seal_of_Assam.svg" alt="Emblem" class="h-12 w-auto brightness-200">
+                        <div>
+                            <div class="text-white font-bold text-base leading-tight" data-i18n="brand_title">Assam Tourism</div>
+                            <div class="text-xs text-stone-400" data-i18n="gov_assam">Govt. of Assam</div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-stone-400 leading-relaxed" data-i18n="footer_desc">
+                        Official centralized digital portal under the Assam Tourism (Development and Registration) Act, 2024 for statutory verification, homestay onboarding, certified guide registration, and tourist protection.
+                    </p>
+                </div>
+
+                <!-- Col 2: Quick Links -->
+                <div>
+                    <h3 class="text-white font-bold text-sm tracking-wider uppercase mb-4 text-emerald-400" data-i18n="footer_services_title">Portal Services</h3>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="/properties" class="hover:text-white transition" data-i18n="footer_link_homestay">Homestay Registration & Booking</a></li>
+                        <li><a href="/guides" class="hover:text-white transition" data-i18n="footer_link_guide">Certified Guide Packages</a></li>
+                        <li><a href="/tourist/grievances" class="hover:text-white transition" data-i18n="footer_link_grv">Tourist Grievance Redressal (Sec 8)</a></li>
+                        <li><a href="/dto/dashboard" class="hover:text-white transition" data-i18n="footer_link_dto">District Tourism Office (DTO) Portal</a></li>
+                        <li><a href="/auth/register" class="hover:text-white transition" data-i18n="footer_link_provider">Service Provider Registration</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Districts & Coverage -->
+                <div>
+                    <h3 class="text-white font-bold text-sm tracking-wider uppercase mb-4 text-emerald-400" data-i18n="footer_districts_title">Districts & Wildlife</h3>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="/destinations" class="hover:text-white transition">Kaziranga National Park (Golaghat)</a></li>
+                        <li><a href="/destinations" class="hover:text-white transition">Majuli River Island</a></li>
+                        <li><a href="/destinations" class="hover:text-white transition">Manas National Park (Baksa)</a></li>
+                        <li><a href="/destinations" class="hover:text-white transition">Kamakhya Devalaya (Guwahati)</a></li>
+                        <li><a href="/destinations" class="hover:text-white transition">Sivasagar Ahom Monuments</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Emergency Contacts -->
+                <div>
+                    <h3 class="text-white font-bold text-sm tracking-wider uppercase mb-4 text-emerald-400" data-i18n="footer_support_title">Helplines & Support</h3>
+                    <div class="space-y-2 text-xs text-stone-400">
+                        <div><strong class="text-white" data-i18n="footer_helpline">Tourism Helpline:</strong> 1800-345-3841</div>
+                        <div><strong class="text-white" data-i18n="footer_police">Emergency Police:</strong> 112</div>
+                        <div><strong class="text-white" data-i18n="footer_forest">Forest & Wildlife:</strong> 1926</div>
+                        <div><strong class="text-white" data-i18n="footer_email">Email:</strong> feedback@assamtourism.gov.in</div>
+                        <div class="pt-2">
+                            <span class="inline-block px-2.5 py-1 bg-emerald-950 border border-emerald-700 text-emerald-300 rounded text-[11px] font-mono" data-i18n="footer_compliant">
+                                Assam Tourism Act 2024 Compliant
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-stone-500 gap-4">
+                <div data-i18n="footer_rights">
+                    © 2024–2026 Department of Tourism, Government of Assam. All Rights Reserved.
+                </div>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-stone-300" data-i18n="footer_privacy">Privacy Policy</a>
+                    <a href="#" class="hover:text-stone-300" data-i18n="footer_terms">Terms of Service</a>
+                    <a href="#" class="hover:text-stone-300" data-i18n="footer_rules">Statutory Rules</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Universal Accessibility & Language Script -->
+    <script>
+        // Zoom Font-Size Management
+        let currentZoom = parseInt(localStorage.getItem('assam_zoom') || '16');
+        function applyZoom(size) {
+            currentZoom = Math.min(22, Math.max(12, size));
+            document.documentElement.style.setProperty('--base-font-size', currentZoom + 'px');
+            localStorage.setItem('assam_zoom', currentZoom);
+        }
+        document.getElementById('zoom-in-btn').addEventListener('click', () => applyZoom(currentZoom + 1));
+        document.getElementById('zoom-out-btn').addEventListener('click', () => applyZoom(currentZoom - 1));
+        document.getElementById('zoom-reset-btn').addEventListener('click', () => applyZoom(16));
+        applyZoom(currentZoom);
+
+        // Comprehensive Multilingual Translations (English / Assamese)
+        const i18n = {
+            en: {
+                // Header, Brand & Navigation
+                gov_assam: "Government of Assam",
+                dept_tourism: "Department of Tourism",
+                portal_sub: "Department of Tourism • Tourism Act 2024 Portal",
+                helpline_bar: "Helpline: 1800-345-3841",
+                brand_title: "AWESOME ASSAM",
+                brand_badge: "Official",
+                nav_home: "Home",
+                nav_dest: "Destinations",
+                nav_stays: "Homestays",
+                nav_guides: "Guides",
+                nav_events: "Events",
+                nav_districts: "Districts",
+                nav_grievances: "Grievances",
+                btn_login: "Login",
+                btn_register: "Register",
+
+                // Hero Slides
+                hero_tag_1: "Kaziranga National Park & World Heritage",
+                hero_title_1: "The Land of the <br><span class=\"text-amber-400\">Great One-Horned Rhino</span>",
+                hero_sub_1: "Experience majestic wildlife, elephant safaris, and tranquil wilderness across Assam's national sanctuaries and river valleys.",
+                hero_tag_2: "Living Folk Traditions & Festivals",
+                hero_title_2: "Celebrate the Spirit of <br><span class=\"text-rose-400\">Rongali Bihu</span>",
+                hero_sub_2: "Immerse yourself in soul-stirring pepa rhythms, dhol beats, and warm indigenous hospitality preserved across historic riverbanks.",
+                hero_tag_3: "Sacred Waterways & Majuli Island",
+                hero_title_3: "The Mighty Waves of <br><span class=\"text-sky-400\">The Brahmaputra</span>",
+                hero_sub_3: "Discover Majuli—the world's largest river island, ancient neo-Vaishnavite Satras, serene sunset ferry rides, and stilt homestays.",
+                hero_tag_4: "Colonial Heritage & Heritage Bungalows",
+                hero_title_4: "Lush Hills & <br><span class=\"text-emerald-400\">Emerald Tea Estates</span>",
+                hero_sub_4: "Wake up in historic planter bungalows overlooking rolling green slopes in Jorhat, Dibrugarh, and Sonitpur.",
+
+                // Search Overlay
+                search_label_q: "Search Stays / Tours",
+                search_ph_q: "e.g. Kaziranga, Majuli, Tea Garden...",
+                search_label_district: "District (Assam)",
+                search_opt_all_districts: "All Assam Districts",
+                search_label_category: "Category / Type",
+                cat_all: "All Experiences",
+                cat_wildlife: "Wildlife & Safari",
+                cat_culture: "Folk Culture & Bihu",
+                cat_river: "River & Majuli Stays",
+                cat_tea: "Tea Heritage Bungalows",
+                btn_explore: "Explore Assam",
+
+                // Gateway Cards
+                gate_traveler_title: "For Travelers & Tourists",
+                gate_traveler_desc: "Book verified government-registered homestays, hire certified naturalist guides, and enjoy statutory grievance protection under Assam Tourism Act 2024.",
+                gate_browse_stays: "Browse Stays",
+                gate_book_guides: "Book Guides",
+                gate_owner_title: "Property & Homestay Owners",
+                gate_owner_desc: "Register your homestay, guest house, or tea resort directly with your responsible District Tourism Officer (DTO) for statutory certificate and listing.",
+                gate_register_prop: "Register Property",
+                gate_create_owner: "Create Owner Account",
+                gate_guide_title: "Certified Tourist Guides",
+                gate_guide_desc: "Submit guide registration credentials, add customized sightseeing and trekking packages, and get official DTO license approval.",
+                gate_add_pkg: "Add Guide Package",
+                gate_register_guide: "Register as Guide",
+
+                // Featured Homestays
+                feat_homestay_eyebrow: "DTO Verified Stays",
+                feat_homestay_title: "Featured Assam Homestays & Resorts",
+                feat_homestay_viewall: "View All Stays",
+                lbl_per_night: "Per night from",
+                btn_view_details: "View Details",
+
+                // Guided Packages
+                feat_tours_eyebrow: "Licensed Guide Services",
+                feat_tours_title: "Featured Certified Guided Packages",
+                feat_tours_viewall: "View All Guides",
+                lbl_guide_rate: "Guide Rate",
+                lbl_per_person: "/ person",
+                btn_book_tour: "Book Tour",
+
+                // Official Events
+                events_eyebrow: "Official State Celebrations",
+                events_title: "Events & Concerts Organized by Assam Tourism",
+                events_sub: "Experience headline open-air concerts, spring Bihu celebrations, river music festivals, and hill rock carnivals.",
+                events_viewall: "View All Events & Concerts",
+                lbl_admission: "Admission",
+                val_free_entry: "Free Public Entry",
+                val_fest_pass: "Festival Pass",
+                btn_get_pass: "Get Pass / Details",
+
+                // Districts
+                districts_eyebrow: "Territorial Jurisdiction",
+                districts_title: "Assam Administrative Districts",
+                districts_desc: "Under the Assam Tourism Act 2024, each administrative district maintains an official District Tourism Office (DTO) responsible for inspection, safety verification, and immediate grievance redressal.",
+                districts_map_btn: "View All Tourist Places on Interactive Assam Map",
+                districts_search_ph: "Type to filter districts (e.g. Majuli, Baksa, Jorhat)...",
+
+                // Grievances Callout
+                grv_badge: "Section 8 Statutory Protection",
+                grv_title: "Assam Tourist Grievance Redressal Mechanism",
+                grv_desc: "Did you encounter an unregistered property, unsafe guide service, or pricing violation? File a statutory grievance through your booking. Our automated workflow identifies the provider, resolves the district, alerts the responsible DTO, and notifies you immediately of statutory resolution.",
+                grv_btn_file: "File or Track Grievance",
+                grv_btn_login: "Tourist Portal Login",
+
+                // Footer
+                footer_desc: "Official centralized digital portal under the Assam Tourism (Development and Registration) Act, 2024 for statutory verification, homestay onboarding, certified guide registration, and tourist protection.",
+                footer_services_title: "Portal Services",
+                footer_link_homestay: "Homestay Registration & Booking",
+                footer_link_guide: "Certified Guide Packages",
+                footer_link_grv: "Tourist Grievance Redressal (Sec 8)",
+                footer_link_dto: "District Tourism Office (DTO) Portal",
+                footer_link_provider: "Service Provider Registration",
+                footer_districts_title: "Districts & Wildlife",
+                footer_support_title: "Helplines & Support",
+                footer_helpline: "Tourism Helpline:",
+                footer_police: "Emergency Police:",
+                footer_forest: "Forest & Wildlife:",
+                footer_email: "Email:",
+                footer_compliant: "Assam Tourism Act 2024 Compliant",
+                footer_rights: "© 2024–2026 Department of Tourism, Government of Assam. All Rights Reserved.",
+                footer_privacy: "Privacy Policy",
+                footer_terms: "Terms of Service",
+                footer_rules: "Statutory Rules",
+
+                // Destinations Page
+                dest_eyebrow: "Assam Tourism Act 2024 • Official Territory Guide",
+                dest_title: "Explore Assam Tourist Places Through The Map",
+                dest_desc: "Discover iconic national parks, ancient Ahom monuments, sacred river satras, misty tea hills, and hidden gems across all 35 administrative districts of Assam.",
+                dest_lbl_districts: "Districts",
+                dest_sub_districts: "DTO Verified Jurisdictions",
+                dest_lbl_places: "Tourist Places",
+                dest_sub_places: "Documented Attractions",
+                dest_lbl_zones: "Tourism Zones",
+                dest_sub_zones: "Upper, Central, Lower, Hills, Barak",
+                dest_filter_district: "Filter By District",
+                dest_opt_all_districts: "🗺️ All Assam Districts (Show All Places)",
+                dest_search_label: "Search Places, Monuments, or Wildlife",
+                dest_search_ph: "Search (e.g. Kaziranga, Rang Ghar, Panimur, Sualkuchi)...",
+                dest_btn_reset: "Reset Filter",
+                dest_cat_title: "Filter By Experience Category:",
+                dest_cat_all: "All Categories",
+                dest_cat_wildlife: "Wildlife & Nature",
+                dest_cat_heritage: "Heritage & Palaces",
+                dest_cat_spiritual: "Spiritual & Temples",
+                dest_cat_river: "River & Islands",
+                dest_cat_tea: "Tea & Agro Tourism",
+                dest_cat_hills: "Waterfalls & Hills",
+                dest_cat_culture: "Culture & Crafts",
+                dest_map_title: "Live Interactive Assam Map",
+                dest_map_subtitle: "(Click any marker to explore)",
+
+                // Events Page
+                ev_eyebrow: "Official Assam Tourism Calendar • Live Concerts & Cultural Galas",
+                ev_title: "Events & Concerts Organized by Assam Tourism",
+                ev_desc: "Experience electrifying open-air rock & folk concerts, world-record Bihu dance galas, serene river music festivals, and tea heritage celebrations organized across Assam.",
+                ev_stat_festivals: "Major State Festivals",
+                ev_stat_festivals_sub: "Curated by ATDC & Tourism Dept",
+                ev_stat_concerts: "Live Concerts & Artists",
+                ev_stat_concerts_sub: "Papon, Zubeen Garg & Folk Troupes",
+                ev_stat_free: "Free Public Entry",
+                ev_stat_free_sub: "Open to All Tourists & Citizens",
+
+                // Properties Page
+                prop_eyebrow: "DTO Verified Stays",
+                prop_title: "Explore Assam Homestays & Resorts",
+                prop_desc: "Book licensed accommodations approved under the Assam Tourism Act 2024",
+                prop_stat_badge: "100% Statutory Verification",
+                prop_search_ph: "Search by name, place...",
+                prop_opt_all_districts: "All Assam Districts",
+                prop_opt_all_themes: "All Themes",
+                prop_opt_wildlife: "Wildlife & Nature",
+                prop_opt_river: "River & Majuli",
+                prop_opt_tea: "Tea Heritage",
+                prop_opt_culture: "Folk Culture & Village",
+                prop_btn_filter: "Apply Filters",
+
+                // Guides Page
+                guide_eyebrow: "Licensed Guide Packages",
+                guide_title: "Certified Tour Guides & Packages",
+                guide_desc: "Verified by District Tourism Officers under Assam Tourism Act 2024",
+                guide_stat_badge: "Government Certified Guides",
+                guide_search_ph: "Search by tour name, place...",
+                guide_btn_filter: "Filter Packages"
+            },
+            as: {
+                // Header, Brand & Navigation
+                gov_assam: "অসম চৰকাৰ",
+                dept_tourism: "পৰ্যটন বিভাগ",
+                portal_sub: "পৰ্যটন বিভাগ • অসম পৰ্যটন আইন ২০২৪ প’ৰ্টেল",
+                helpline_bar: "সহায়তা কেন্দ্ৰ: ১৮০০-৩৪৫-৩৮৪১",
+                brand_title: "অসম পৰ্যটন",
+                brand_badge: "চৰকাৰী",
+                nav_home: "গৃহ",
+                nav_dest: "ভ্ৰমণস্থলী",
+                nav_stays: "হোমষ্টে’",
+                nav_guides: "গাইড",
+                nav_events: "অনুষ্ঠান",
+                nav_districts: "জিলাসমূহ",
+                nav_grievances: "অভিযোগ",
+                btn_login: "লগইন",
+                btn_register: "পঞ্জীয়ন",
+
+                // Hero Slides
+                hero_tag_1: "কাজিৰঙা ৰাষ্ট্ৰীয় উদ্যান আৰু বিশ্ব ঐতিহ্য",
+                hero_title_1: "এশিঙীয়া গঁড়ৰ <br><span class=\"text-amber-400\">অনুপম দেশ</span>",
+                hero_sub_1: "অসমৰ ৰাষ্ট্ৰীয় উদ্যান আৰু নদী উপত্যকাত অনন্য বন্যপ্ৰাণী, হাতী ছাফাৰী আৰু অপৰূপ প্ৰাকৃতিক সৌন্দৰ্য্য উপভোগ কৰক।",
+                hero_tag_2: "জীৱন্ত লোক-সংস্কৃতি আৰু উৎসৱ",
+                hero_title_2: "ৰঙালী বিহুৰ <br><span class=\"text-rose-400\">আনন্দ আৰু উল্লাস</span>",
+                hero_sub_2: "পেঁপাৰ সুৰ, ঢোলৰ চাপ আৰু ঐতিহাসিক নদীপাৰৰ আন্তৰিক আতিথ্যৰ আনন্দ উপভোগ কৰক।",
+                hero_tag_3: "পৱিত্ৰ নদী আৰু মাজুলী নদী-দ্বীপ",
+                hero_title_3: "মহাভৈৰৱী ব্ৰহ্মপুত্ৰৰ <br><span class=\"text-sky-400\">চিৰন্তন ছন্দ</span>",
+                hero_sub_3: "বিশ্বৰ সৰ্ববৃহৎ নদীদ্বীপ, ঐতিহাসিক নৱ-বৈষ্ণৱ সত্ৰ আৰু নদীৰ সূৰ্যাস্তৰ মনোৰম যাত্ৰা।",
+                hero_tag_4: "সেউজ চাহ বাগিচা আৰু ঐতিহ্য",
+                hero_title_4: "সেউজ পাহাৰ আৰু <br><span class=\"text-emerald-400\">ঐতিহ্যমণ্ডিত চাহ বাগিচা</span>",
+                hero_sub_4: "কুঁৱলীঘন সেউজ চাহ বাগিচা, বিশেষ চাহৰ সোৱাদ আৰু পুৰণি চাহ-বাংলোৰ আন্তৰিক আতিথ্য।",
+
+                // Search Overlay
+                search_label_q: "আৱাস / ভ্ৰমণ সন্ধান",
+                search_ph_q: "যেনে কাজিৰঙা, মাজুলী, চাহ বাগিচা...",
+                search_label_district: "জিলা (অসম)",
+                search_opt_all_districts: "সকলো অসম জিলা",
+                search_label_category: "শ্ৰেণী / ধৰণ",
+                cat_all: "সকলো অভিজ্ঞতা",
+                cat_wildlife: "বন্যপ্ৰাণী আৰু ছাফাৰী",
+                cat_culture: "লোক-সংস্কৃতি আৰু বিহু",
+                cat_river: "নদী আৰু মাজুলীৰ আৱাস",
+                cat_tea: "চাহ ঐতিহ্য বাংলো",
+                btn_explore: "অসম অন্বেষণ কৰক",
+
+                // Gateway Cards
+                gate_traveler_title: "ভ্ৰমণকাৰী আৰু পৰ্যটকৰ বাবে",
+                gate_traveler_desc: "চৰকাৰী পঞ্জীভুক্ত হোমষ্টে’ বুক কৰক, প্ৰমাণিত গাইড বাছক আৰু অসম পৰ্যটন আইন ২০২৪ অনুসৰি সুৰক্ষা লাভ কৰক।",
+                gate_browse_stays: "আৱাস চাওক",
+                gate_book_guides: "গাইড বুক কৰক",
+                gate_owner_title: "সম্পত্তি আৰু হোমষ্টে’ৰ গৰাকী",
+                gate_owner_desc: "চৰকাৰী স্বীকৃতি আৰু পঞ্জীয়নৰ বাবে আপোনাৰ হোমষ্টে’ নিজ জিলাৰ পৰ্যটন বিষয়া (DTO) ৰ ওচৰত পঞ্জীয়ন কৰক।",
+                gate_register_prop: "হোমষ্টে’ পঞ্জীয়ন কৰক",
+                gate_create_owner: "গৰাকীৰ একাউন্ট খোলক",
+                gate_guide_title: "প্ৰমাণিত পৰ্যটন গাইড",
+                gate_guide_desc: "গাইডৰ প্ৰমাণপত্ৰ দাখিল কৰক, নিজা ভ্ৰমণ পেকেজ যোগ কৰক আৰু চৰকাৰী DTO অনুজ্ঞাপত্ৰ লাভ কৰক।",
+                gate_add_pkg: "ট্যুৰ পেকেজ যোগ কৰক",
+                gate_register_guide: "গাইড হিচাপে পঞ্জীয়ন",
+
+                // Featured Homestays
+                feat_homestay_eyebrow: "DTO দ্বাৰা পৰীক্ষিত আৱাস",
+                feat_homestay_title: "অসমৰ নিৰ্বাচিত হোমষ্টে’ আৰু ৰিজৰ্ট",
+                feat_homestay_viewall: "সকলো আৱাস চাওক",
+                lbl_per_night: "প্ৰতি নিশা",
+                btn_view_details: "বিৱৰণ চাওক",
+
+                // Guided Packages
+                feat_tours_eyebrow: "অনুমোদিত গাইড সেৱা",
+                feat_tours_title: "নিৰ্বাচিত প্ৰমাণিত ভ্ৰমণ পেকেজ",
+                feat_tours_viewall: "সকলো গাইড চাওক",
+                lbl_guide_rate: "গাইডৰ মাচুল",
+                lbl_per_person: "/ প্ৰতি ব্যক্তি",
+                btn_book_tour: "ভ্ৰমণ বুক কৰক",
+
+                // Official Events
+                events_eyebrow: "চৰকাৰী ৰাজ্যিক উৎসৱ",
+                events_title: "অসম পৰ্যটনৰ দ্বাৰা আয়োজিত অনুষ্ঠান আৰু উৎসৱ",
+                events_sub: "মুকলি আকাশৰ সংগীতানুষ্ঠান, ৰঙালী বিহু, নদী উৎসৱ আৰু পাহাৰীয়া সাংস্কৃতিক সমাৰোহ উপভোগ কৰক।",
+                events_viewall: "সকলো অনুষ্ঠান চাওক",
+                lbl_admission: "প্ৰৱেশ",
+                val_free_entry: "বিনামূলীয়া প্ৰৱেশ",
+                val_fest_pass: "উৎসৱৰ পাছ",
+                btn_get_pass: "পাছ বা বিৱৰণ লওক",
+
+                // Districts
+                districts_eyebrow: "প্ৰশাসনিক এলেকা",
+                districts_title: "অসমৰ প্ৰশাসনিক জিলাসমূহ",
+                districts_desc: "অসম পৰ্যটন আইন ২০২৪ অনুসৰি প্ৰতিখন জিলাতে পৰীক্ষণ, সুৰক্ষা আৰু অভিযোগ নিষ্পত্তিসমূহ নিৰীক্ষণৰ বাবে জিলা পৰ্যটন বিষয়া (DTO) কাৰ্যালয় কাৰ্যক্ষম হৈ আছে।",
+                districts_map_btn: "অসমৰ মানচিত্ৰত সকলো পৰ্যটনস্থলী চাওক",
+                districts_search_ph: "জিলা সন্ধান কৰক (যেনে মাজুলী, বাক্সা, যোৰহাট)...",
+
+                // Grievances Callout
+                grv_badge: "ধাৰা ৮ অনুসৰি আইনী সুৰক্ষা",
+                grv_title: "পৰ্যটকৰ বাবে অভিযোগ নিষ্পত্তির আইনী ব্যৱস্থা",
+                grv_desc: "আপুনি কিবা অপঞ্জীভুক্ত আৱাস, অসুৰক্ষিত গাইড বা অতিৰিক্ত মাচুলৰ সন্মুখীন হৈছে নেকি? আপোনাৰ বুকিঙৰ জৰিয়তে আইনী অভিযোগ দাখিল কৰক। আমাৰ ব্যৱস্থাই তৎক্ষণাত সংশ্লিষ্ট জিলাৰ DTO-ক সতৰ্ক কৰিব আৰু ব্যৱস্থা গ্ৰহণ কৰিব।",
+                grv_btn_file: "অভিযোগ দাখিল বা অনুসৰণ কৰক",
+                grv_btn_login: "পৰ্যটক প’ৰ্টেলত লগইন",
+
+                // Footer
+                footer_desc: "অসম পৰ্যটন (উন্নয়ন আৰু পঞ্জীয়ন) আইন, ২০২৪ ৰ অধীনত হোমষ্টে’ অনুমোদন, পৰ্যটন গাইড পঞ্জীয়ন আৰু সুৰক্ষাৰ চৰকাৰী ডিজিটেল প’ৰ্টেল।",
+                footer_services_title: "প’ৰ্টেল সেৱাসমূহ",
+                footer_link_homestay: "হোমষ্টে’ পঞ্জীয়ন আৰু বুকিং",
+                footer_link_guide: "প্ৰমাণিত গাইড সেৱা",
+                footer_link_grv: "পৰ্যটকৰ অভিযোগ নিষ্পত্তি (ধাৰা ৮)",
+                footer_link_dto: "জিলা পৰ্যটন বিষয়া (DTO) প’ৰ্টেল",
+                footer_link_provider: "সেৱা প্ৰদানকাৰীৰ পঞ্জীয়ন",
+                footer_districts_title: "জিলা আৰু বন্যপ্ৰাণী",
+                footer_support_title: "সহায়তা আৰু যোগাযোগ",
+                footer_helpline: "পৰ্যটন হেল্পলাইন:",
+                footer_police: "জৰুৰীকালীন আৰক্ষী:",
+                footer_forest: "বন আৰু বন্যপ্ৰাণী:",
+                footer_email: "ইমেইল:",
+                footer_compliant: "অসম পৰ্যটন আইন ২০২৪ অনুসৰি",
+                footer_rights: "© ২০২৪–২০২৬ পৰ্যটন বিভাগ, অসম চৰকাৰ। সৰ্বস্বত্ব সংৰক্ষিত।",
+                footer_privacy: "গোপনীয়তা নীতি",
+                footer_terms: "সেৱাৰ চৰ্তাৱলী",
+                footer_rules: "আইনী বিধিসমূহ",
+
+                // Destinations Page
+                dest_eyebrow: "অসম পৰ্যটন আইন ২০২৪ • চৰকাৰী আঞ্চলিক নিৰ্দেশিকা",
+                dest_title: "মানচিত্ৰৰ জৰিয়তে অসমৰ সকলো পৰ্যটনস্থলী অন্বেষণ কৰক",
+                dest_desc: "অসমৰ সকলো ৩৫খন প্ৰশাসনিক জিলাৰ ঐতিহাসিক ৰাষ্ট্ৰীয় উদ্যান, আহোম যুগৰ স্মৃতিসৌধ, পৱিত্ৰ সত্ৰ, চাহ বাগিচা আৰু প্ৰাকৃতিক স্থানসমূহ আৱিষ্কাৰ কৰক।",
+                dest_lbl_districts: "জিলাসমূহ",
+                dest_sub_districts: "DTO অনুমোদিত এলেকা",
+                dest_lbl_places: "পৰ্যটনস্থলী",
+                dest_sub_places: "পঞ্জীভুক্ত আকৰ্ষণসমূহ",
+                dest_lbl_zones: "পৰ্যটন মণ্ডল",
+                dest_sub_zones: "উজনিত, মধ্য, নামনি, পাহাৰীয়া, বৰাক",
+                dest_filter_district: "জিলা অনুসৰি বাছক",
+                dest_opt_all_districts: "🗺️ সকলো অসম জিলা (সকলো স্থান দেখুৱাওক)",
+                dest_search_label: "স্থান, কীৰ্তিচিহ্ন বা বন্যপ্ৰাণী সন্ধান কৰক",
+                dest_search_ph: "সন্ধান কৰক (যেনে কাজিৰঙা, ৰংঘৰ, পানীমূৰ, শুৱালকুছি)...",
+                dest_btn_reset: "ফিল্টাৰ ৰিছেট কৰক",
+                dest_cat_title: "অভিজ্ঞতাৰ শ্ৰেণী অনুসৰি বাছক:",
+                dest_cat_all: "সকলো শ্ৰেণী",
+                dest_cat_wildlife: "বন্যপ্ৰাণী আৰু প্ৰকৃতি",
+                dest_cat_heritage: "ঐতিহ্য আৰু ৰাজপ্ৰাসাদ",
+                dest_cat_spiritual: "আধ্যাত্মিক আৰু মন্দিৰ",
+                dest_cat_river: "নদী আৰু দ্বীপ",
+                dest_cat_tea: "চাহ আৰু কৃষি পৰ্যটন",
+                dest_cat_hills: "জলপ্ৰপাত আৰু পাহাৰ",
+                dest_cat_culture: "সংস্কৃতি আৰু হস্তশিল্প",
+                dest_map_title: "অসমৰ সজীৱ ইন্টাৰেক্টিভ মানচিত্ৰ",
+                dest_map_subtitle: "(যিকোনো স্থানত ক্লিক কৰক)",
+
+                // Events Page
+                ev_eyebrow: "অসম পৰ্যটনৰ চৰকাৰী বৰ্ষপঞ্জী • সংগীতানুষ্ঠান আৰু সাংস্কৃতিক সমাৰোহ",
+                ev_title: "অসম পৰ্যটনৰ দ্বাৰা আয়োজিত অনুষ্ঠান আৰু উৎসৱ",
+                ev_desc: "মুকলি আকাশৰ ৰক আৰু লোকসংগীতানুষ্ঠান, বিশ্ব-অভিলেখকাৰী বিহু নৃত্য সমাৰোহ, নদী সংগীত মহোৎসৱ আৰু চাহ ঐতিহ্য উদযাপন উপভোগ কৰক।",
+                ev_stat_festivals: "মুখ্য ৰাজ্যিক উৎসৱ",
+                ev_stat_festivals_sub: "ATDC আৰু পৰ্যটন বিভাগৰ দ্বাৰা",
+                ev_stat_concerts: "সংগীতানুষ্ঠান আৰু শিল্পী",
+                ev_stat_concerts_sub: "পাপন, জুবিন গাৰ্গ আৰু লোকশিল্পী",
+                ev_stat_free: "বিনামূলীয়া প্ৰৱেশ",
+                ev_stat_free_sub: "সকলো পৰ্যটক আৰু নাগৰিকৰ বাবে মুক্ত",
+
+                // Properties Page
+                prop_eyebrow: "DTO দ্বাৰা পৰীক্ষিত আৱাস",
+                prop_title: "অসমৰ হোমষ্টে’ আৰু ৰিজৰ্ট অন্বেষণ কৰক",
+                prop_desc: "অসম পৰ্যটন আইন ২০২৪ ৰ অধীনত অনুমোদিত অনুজ্ঞাপত্ৰপ্ৰাপ্ত আৱাস বুক কৰক",
+                prop_stat_badge: "১০০% চৰকাৰী আইনী অনুমোদন",
+                prop_search_ph: "নাম বা স্থান অনুসৰি সন্ধান...",
+                prop_opt_all_districts: "সকলো অসম জিলা",
+                prop_opt_all_themes: "সকলো বিষয়",
+                prop_opt_wildlife: "বন্যপ্ৰাণী আৰু প্ৰকৃতি",
+                prop_opt_river: "নদী আৰু মাজুলী",
+                prop_opt_tea: "চাহ ঐতিহ্য",
+                prop_opt_culture: "লোক-সংস্কৃতি আৰু গাঁও",
+                prop_btn_filter: "ফিল্টাৰ প্ৰয়োগ কৰক",
+
+                // Guides Page
+                guide_eyebrow: "অনুমোদিত গাইড পেকেজ",
+                guide_title: "প্ৰমাণিত পৰ্যটন গাইড আৰু ভ্ৰমণ পেকেজ",
+                guide_desc: "অসম পৰ্যটন আইন ২০২৪ ৰ অধীনত জিলা পৰ্যটন বিষয়াৰ দ্বাৰা অনুমোদিত",
+                guide_stat_badge: "চৰকাৰী প্ৰমাণিত গাইড",
+                guide_search_ph: "ভ্ৰমণৰ নাম বা স্থান সন্ধান...",
+                guide_btn_filter: "পেকেজ ফিল্টাৰ কৰক"
+            }
+        };
+
+        function setLanguage(lang) {
+            localStorage.setItem('assam_lang', lang);
+            const enBtn = document.getElementById('lang-en-btn');
+            const asBtn = document.getElementById('lang-as-btn');
+            if (lang === 'as') {
+                document.body.classList.add('lang-as');
+                if (asBtn) asBtn.className = "px-2 py-0.5 rounded text-xs font-semibold bg-emerald-600 text-white transition";
+                if (enBtn) enBtn.className = "px-2 py-0.5 rounded text-xs font-semibold text-stone-300 hover:text-white transition";
+            } else {
+                document.body.classList.remove('lang-as');
+                if (enBtn) enBtn.className = "px-2 py-0.5 rounded text-xs font-semibold bg-emerald-600 text-white transition";
+                if (asBtn) asBtn.className = "px-2 py-0.5 rounded text-xs font-semibold text-stone-300 hover:text-white transition";
+            }
+
+            // Translate text content
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang] && i18n[lang][key] !== undefined) {
+                    el.textContent = i18n[lang][key];
+                }
+            });
+
+            // Translate innerHTML (for elements with linebreaks or inner tags)
+            document.querySelectorAll('[data-i18n-html]').forEach(el => {
+                const key = el.getAttribute('data-i18n-html');
+                if (i18n[lang] && i18n[lang][key] !== undefined) {
+                    el.innerHTML = i18n[lang][key];
+                }
+            });
+
+            // Translate placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (i18n[lang] && i18n[lang][key] !== undefined) {
+                    el.placeholder = i18n[lang][key];
+                }
+            });
+
+            // Broadcast language change to pages
+            window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang } }));
+        }
+        const savedLang = localStorage.getItem('assam_lang') || 'en';
+        setLanguage(savedLang);
+
+        // Check active session & adjust navbar
+        async function checkUserSession() {
+            try {
+                const res = await fetch('/api/auth/me');
+                if (res.ok) {
+                    const u = await res.json();
+                    const container = document.getElementById('auth-nav-container');
+                    let dashUrl = '/tourist/dashboard';
+                    if (u.role === 'guide') dashUrl = '/guide/dashboard';
+                    else if (u.role === 'property_owner') dashUrl = '/property-owner/dashboard';
+                    else if (u.role === 'dto') dashUrl = '/dto/dashboard';
+                    else if (u.role === 'admin' || u.role === 'super_admin') dashUrl = '/admin/dashboard';
+
+                    container.innerHTML = `
+                        <a href="${dashUrl}" class="px-3 py-1.5 text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-lg hover:bg-emerald-200 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-circle"></i> ${u.full_name.split(' ')[0]} (${u.role.toUpperCase()})
+                        </a>
+                        <button onclick="handleLogout()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 hover:text-red-700 transition">
+                            <i class="fa-solid fa-power-off"></i>
+                        </button>
+                    `;
+                }
+            } catch(e) {}
+        }
+        async function handleLogout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/';
+        }
+        checkUserSession();
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

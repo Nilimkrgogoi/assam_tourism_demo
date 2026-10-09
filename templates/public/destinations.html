@@ -1,0 +1,804 @@
+{% extends "base.html" %}
+
+{% block title %}Interactive Assam Tourist Map & All Districts Guide - Awesome Assam Tourism{% endblock %}
+
+{% block extra_head %}
+<!-- Leaflet.js Interactive Map CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+    #assam-leaflet-map {
+        height: 520px;
+        width: 100%;
+        border-radius: 1.25rem;
+        z-index: 10;
+    }
+    .custom-map-pin {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        color: white;
+        font-weight: bold;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        border: 2px solid #ffffff;
+        transition: transform 0.2s ease, filter 0.2s ease;
+        cursor: pointer;
+    }
+    .custom-map-pin:hover {
+        transform: scale(1.25);
+        filter: brightness(1.1);
+        z-index: 999 !important;
+    }
+    .leaflet-popup-content-wrapper {
+        border-radius: 1rem;
+        padding: 0;
+        overflow: hidden;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    }
+    .leaflet-popup-content {
+        margin: 0;
+        line-height: 1.4;
+    }
+    .category-pill.active {
+        background-color: #065f46;
+        color: #ffffff;
+        border-color: #065f46;
+    }
+    .zone-tab.active {
+        border-bottom-color: #047857;
+        color: #047857;
+        font-weight: 800;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Page Header & Circuit Badges -->
+    <div class="text-center max-w-4xl mx-auto mb-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-map-location-dot"></i> <span data-i18n="dest_eyebrow">Assam Tourism Act 2024 • Official Territory Guide</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-stone-900 tracking-tight" data-i18n="dest_title">
+            Explore Assam Tourist Places Through The Map
+        </h1>
+        <p class="text-sm sm:text-base text-stone-600 mt-2 max-w-2xl mx-auto" data-i18n="dest_desc">
+            Discover iconic national parks, ancient Ahom monuments, sacred river satras, misty tea hills, and hidden gems across all 35 administrative districts of Assam.
+        </p>
+        
+        <!-- Live Counters Bar -->
+        <div class="flex flex-wrap justify-center items-center gap-4 sm:gap-8 mt-5 pt-4 border-t border-stone-200 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center font-black">35</span>
+                <div class="text-left">
+                    <div class="font-bold text-stone-900" data-i18n="dest_lbl_districts">Districts</div>
+                    <div class="text-[11px] text-stone-500" data-i18n="dest_sub_districts">DTO Verified Jurisdictions</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-black" id="total-places-count">76</span>
+                <div class="text-left">
+                    <div class="font-bold text-stone-900" data-i18n="dest_lbl_places">Tourist Places</div>
+                    <div class="text-[11px] text-stone-500" data-i18n="dest_sub_places">Documented Attractions</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-sky-700 text-white flex items-center justify-center font-black">5</span>
+                <div class="text-left">
+                    <div class="font-bold text-stone-900" data-i18n="dest_lbl_zones">Tourism Zones</div>
+                    <div class="text-[11px] text-stone-500" data-i18n="dest_sub_zones">Upper, Central, Lower, Hills, Barak</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Filters & Selector Toolbar -->
+    <div class="bg-white rounded-2xl p-4 sm:p-6 border border-stone-200 shadow-sm mb-8 space-y-4">
+        <!-- Top Row: District Selector & Search Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
+            <!-- District Dropdown -->
+            <div class="md:col-span-5 relative">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">
+                    <i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i> <span data-i18n="dest_filter_district">Filter By District</span>
+                </label>
+                <div class="relative">
+                    <select id="district-select" class="w-full pl-3.5 pr-10 py-2.5 bg-white border border-stone-300 rounded-xl text-sm font-bold text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none cursor-pointer" style="color: #1c1917 !important; background-color: #ffffff !important;">
+                        <option value="" style="color: #1c1917 !important; background-color: #ffffff !important;" data-i18n="dest_opt_all_districts">🗺️ All Assam Districts (Show All Places)</option>
+                        <!-- Injected dynamically via script -->
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-stone-500">
+                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Keyword Search -->
+            <div class="md:col-span-5">
+                <label class="block text-[11px] font-bold text-stone-500 uppercase mb-1">
+                    <i class="fa-solid fa-magnifying-glass text-emerald-600 mr-1"></i> <span data-i18n="dest_search_label">Search Places, Monuments, or Wildlife</span>
+                </label>
+                <div class="relative">
+                    <i class="fa-solid fa-search absolute left-3.5 top-3 text-stone-400"></i>
+                    <input type="text" id="place-search-input" placeholder="Search (e.g. Kaziranga, Rang Ghar, Panimur, Sualkuchi)..." data-i18n-placeholder="dest_search_ph" class="w-full pl-9 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                </div>
+            </div>
+
+            <!-- Reset Button -->
+            <div class="md:col-span-2 pt-5">
+                <button onclick="resetAllFilters()" class="w-full py-2.5 px-3 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 border border-stone-300">
+                    <i class="fa-solid fa-rotate-left"></i> <span data-i18n="dest_btn_reset">Reset Filter</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="pt-2 border-t border-stone-100">
+            <span class="block text-[11px] font-bold text-stone-500 uppercase mb-2" data-i18n="dest_cat_title">Filter By Experience Category:</span>
+            <div class="flex flex-wrap gap-2 text-xs" id="category-pills-container">
+                <button onclick="setCategoryFilter('all')" class="category-pill active px-3 py-1.5 rounded-lg border border-stone-200 font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-border-all"></i> <span data-i18n="dest_cat_all">All Categories</span>
+                </button>
+                <button onclick="setCategoryFilter('wildlife')" class="category-pill px-3 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-paw text-emerald-600"></i> <span data-i18n="dest_cat_wildlife">Wildlife & Nature</span>
+                </button>
+                <button onclick="setCategoryFilter('heritage')" class="category-pill px-3 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-landmark text-amber-600"></i> <span data-i18n="dest_cat_heritage">Heritage & Palaces</span>
+                </button>
+                <button onclick="setCategoryFilter('spiritual')" class="category-pill px-3 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-om text-purple-600"></i> <span data-i18n="dest_cat_spiritual">Spiritual & Temples</span>
+                </button>
+                <button onclick="setCategoryFilter('river')" class="category-pill px-3 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-water text-sky-600"></i> <span data-i18n="dest_cat_river">River & Islands</span>
+                </button>
+                <button onclick="setCategoryFilter('tea')" class="category-pill px-3 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-leaf text-green-600"></i> <span data-i18n="dest_cat_tea">Tea & Agro Tourism</span>
+                </button>
+                <button onclick="setCategoryFilter('hills')" class="category-pill px-3 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-mountain text-stone-700"></i> <span data-i18n="dest_cat_hills">Waterfalls & Hills</span>
+                </button>
+                <button onclick="setCategoryFilter('culture')" class="category-pill px-3 py-1.5 rounded-lg border border-stone-200 text-stone-700 font-semibold hover:border-emerald-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-masks-theater text-rose-600"></i> <span data-i18n="dest_cat_culture">Culture & Crafts</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map & District Interactive Showcase Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-12 items-start">
+        <!-- Interactive Map Container (8 Cols) -->
+        <div class="lg:col-span-8 bg-white p-3 rounded-3xl border border-stone-200 shadow-sm relative">
+            <div class="flex justify-between items-center px-3 py-2 mb-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-xs font-extrabold text-stone-800 uppercase tracking-wider">Live Interactive Assam Map</span>
+                    <span class="text-[11px] text-stone-400 font-normal hidden sm:inline">(Click any marker to explore)</span>
+                </div>
+                <div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">
+                    <span id="markers-count-badge">76 Places Plotted</span>
+                </div>
+            </div>
+
+            <!-- Leaflet Map Div -->
+            <div id="assam-leaflet-map"></div>
+
+            <!-- Map Legend -->
+            <div class="flex flex-wrap items-center justify-center gap-4 text-[11px] text-stone-600 font-medium pt-3 px-2">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Wildlife</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> Heritage</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Spiritual</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> River/Island</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-green-600"></span> Tea</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-stone-700"></span> Hills/Waterfalls</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Culture/Crafts</span>
+            </div>
+        </div>
+
+        <!-- Selected District / Region Spotlight Panel (4 Cols) -->
+        <div class="lg:col-span-4 bg-white rounded-3xl border border-stone-200 shadow-sm p-6 flex flex-col justify-between" id="district-spotlight-panel">
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full" id="spotlight-zone-badge">
+                        All Assam Overview
+                    </span>
+                    <span class="text-xs text-stone-400 font-medium" id="spotlight-hq-badge">HQ: Dispur</span>
+                </div>
+
+                <h3 class="text-2xl font-black text-stone-900 mb-1" id="spotlight-title">
+                    State of Assam
+                </h3>
+                <p class="text-xs text-stone-600 leading-relaxed mb-4" id="spotlight-desc">
+                    Assam is the gateway to Northeast India, bounded by the Eastern Himalayas, the mighty Brahmaputra river system, lush tea gardens, and rich tribal heritage. Select any district on the map or dropdown to see its specific tourist destinations.
+                </p>
+
+                <!-- DTO Office Jurisdiction Box -->
+                <div class="bg-stone-50 rounded-xl p-3 border border-stone-200 mb-4 text-xs space-y-1.5" id="spotlight-dto-box">
+                    <div class="font-bold text-stone-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-building-columns text-emerald-700"></i>
+                        <span id="spotlight-dto-title">Assam Tourism Development</span>
+                    </div>
+                    <div class="text-[11px] text-stone-500" id="spotlight-dto-desc">
+                        Official centralized administrative authority under Assam Tourism (Development and Registration) Act, 2024.
+                    </div>
+                </div>
+
+                <!-- Attractions In Selected District -->
+                <div>
+                    <div class="text-xs font-bold text-stone-800 uppercase tracking-wider mb-2 flex justify-between items-center">
+                        <span>Places To Visit</span>
+                        <span class="text-emerald-800 font-bold" id="spotlight-places-count">76 Landmarks</span>
+                    </div>
+                    <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1" id="spotlight-places-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direct Booking Gateway Buttons -->
+            <div class="pt-5 mt-4 border-t border-stone-100 space-y-2">
+                <a id="spotlight-homestays-btn" href="/properties" class="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
+                    <i class="fa-solid fa-house-chimney"></i> <span id="spotlight-homestay-label">View Homestays in Assam</span>
+                </a>
+                <a id="spotlight-guides-btn" href="/guides" class="w-full py-2.5 px-4 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition border border-stone-200">
+                    <i class="fa-solid fa-compass text-emerald-700"></i> <span id="spotlight-guide-label">Find Certified Guides</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tourist Places Directory Cards Grid -->
+    <div class="mb-12">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-3">
+            <div>
+                <span class="text-xs font-bold text-emerald-800 uppercase tracking-widest">Directory of Attractions</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-stone-900 mt-1">
+                    Tourist Places to Visit (<span id="results-count-text">76</span>)
+                </h2>
+            </div>
+            <div class="text-xs text-stone-500 font-medium">
+                Click <strong class="text-emerald-700">"View on Map"</strong> on any card to navigate to its exact location.
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="destinations-grid">
+            <!-- Rendered dynamically via JS -->
+        </div>
+    </div>
+
+</div>
+
+<!-- Destination Quick Details Modal -->
+<div id="place-modal" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-stone-200 relative animate-fade-in max-h-[90vh] flex flex-col">
+        <!-- Close Button -->
+        <button onclick="closePlaceModal()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-stone-900/70 hover:bg-stone-900 text-white flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="overflow-y-auto flex-1">
+            <div class="relative h-60 w-full">
+                <img id="modal-img" src="/static/images/rhino.jpg" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent"></div>
+                <div class="absolute bottom-4 left-6 right-6 text-white">
+                    <span id="modal-category-badge" class="px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-600 text-white">Wildlife</span>
+                    <h3 id="modal-title" class="text-2xl font-black mt-1.5 leading-tight">Destination Title</h3>
+                    <div class="flex items-center gap-2 text-xs text-stone-200 mt-1 font-medium">
+                        <span id="modal-district-badge"><i class="fa-solid fa-location-dot"></i> District Name</span>
+                        <span>•</span>
+                        <span id="modal-zone-badge">Zone</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div>
+                    <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">About This Destination</h4>
+                    <p id="modal-description" class="text-xs text-stone-700 leading-relaxed font-normal">
+                        Detailed destination description...
+                    </p>
+                </div>
+
+                <div class="bg-stone-50 rounded-2xl p-4 border border-stone-200">
+                    <h4 class="text-xs font-bold text-stone-800 uppercase tracking-wider mb-2">Key Highlights & Experiences</h4>
+                    <ul id="modal-highlights" class="space-y-1.5 text-xs text-stone-700">
+                        <!-- Populated dynamically -->
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 text-xs pt-1">
+                    <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-100">
+                        <span class="block text-[11px] font-bold text-emerald-800 uppercase">Best Season to Visit</span>
+                        <div id="modal-best-time" class="font-bold text-stone-800 mt-0.5">October to April</div>
+                    </div>
+                    <div class="bg-stone-50 rounded-xl p-3 border border-stone-200">
+                        <span class="block text-[11px] font-bold text-stone-600 uppercase">Nearest Transit Hub</span>
+                        <div id="modal-nearest-hub" class="font-bold text-stone-800 mt-0.5">Guwahati (12 km)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Actions Bar -->
+        <div class="p-4 bg-stone-50 border-t border-stone-200 flex justify-between items-center gap-3">
+            <button id="modal-fly-btn" class="px-4 py-2 bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-location-crosshairs text-emerald-700"></i> Center on Map
+            </button>
+            <div class="flex items-center gap-2">
+                <a id="modal-homestays-btn" href="/properties" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-bed"></i> Book Nearby Stay
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Leaflet.js Interactive Map Script -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+    let map = null;
+    let markersLayer = null;
+    let allDestinations = [];
+    let allDistricts = [];
+    let currentCategory = 'all';
+    let currentDistrictId = null;
+    let markersMap = {}; // place.id -> L.Marker
+
+    // Category styling config
+    const categoryConfig = {
+        'wildlife': { color: '#059669', icon: 'fa-paw', label: 'Wildlife & Nature' },
+        'heritage': { color: '#d97706', icon: 'fa-landmark', label: 'Heritage & Palaces' },
+        'spiritual': { color: '#7c3aed', icon: 'fa-om', label: 'Spiritual & Temples' },
+        'river': { color: '#0284c7', icon: 'fa-water', label: 'River & Islands' },
+        'tea': { color: '#16a34a', icon: 'fa-leaf', label: 'Tea & Agro Tourism' },
+        'hills': { color: '#44403c', icon: 'fa-mountain', label: 'Waterfalls & Hills' },
+        'culture': { color: '#e11d48', icon: 'fa-masks-theater', label: 'Culture & Crafts' }
+    };
+
+    // Category fallback image mapper
+    function getPlaceImage(place) {
+        if (place.image_url && place.image_url.trim()) {
+            return place.image_url;
+        }
+        if (place.category_code === 'wildlife') return '/static/images/rhino.jpg';
+        if (place.category_code === 'tea') return '/static/images/homestay_tea.jpg';
+        if (place.category_code === 'river') return '/static/images/river.jpg';
+        if (place.category_code === 'hills') return '/static/images/homestay_hills.jpg';
+        if (place.category_code === 'culture') return '/static/images/bihu_dance.jpg';
+        return '/static/images/homestay_bamboo.jpg';
+    }
+
+    // Initialize Leaflet Map
+    function initMap() {
+        // Center on Assam: Lat: 26.2006, Lng: 92.9376, Zoom: 7.5
+        map = L.map('assam-leaflet-map', {
+            zoomControl: true,
+            scrollWheelZoom: true
+        }).setView([26.2006, 92.9376], 7.5);
+
+        // OpenStreetMap Tile Layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Government of Assam Tourism',
+            maxZoom: 18,
+            minZoom: 6
+        }).addTo(map);
+
+        markersLayer = L.layerGroup().addTo(map);
+    }
+
+    // Create Custom HTML Pin Marker
+    function createCustomPin(place) {
+        const config = categoryConfig[place.category_code] || { color: '#059669', icon: 'fa-map-pin' };
+        const iconHtml = `
+            <div class="custom-map-pin" style="background-color: ${config.color}; width: 32px; height: 32px;">
+                <i class="fa-solid ${config.icon} text-xs"></i>
+            </div>
+        `;
+        return L.divIcon({
+            html: iconHtml,
+            className: 'custom-leaflet-icon',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+            popupAnchor: [0, -18]
+        });
+    }
+
+    // Load Data
+    async function initData() {
+        try {
+            initMap();
+
+            // 1. Fetch Districts
+            const distRes = await fetch('/api/public/districts');
+            allDistricts = await distRes.json();
+            populateDistrictsDropdown(allDistricts);
+
+            // 2. Fetch Destinations
+            const destRes = await fetch('/api/public/destinations');
+            allDestinations = await destRes.json();
+            
+            document.getElementById('total-places-count').textContent = allDestinations.length;
+
+            // Check URL search parameters (e.g. ?district_id=15)
+            const urlParams = new URLSearchParams(window.location.search);
+            const distParam = urlParams.get('district_id');
+            if (distParam) {
+                currentDistrictId = parseInt(distParam);
+                document.getElementById('district-select').value = currentDistrictId;
+            }
+
+            renderFilteredDestinations();
+
+        } catch (e) {
+            console.error("Failed to load map data", e);
+        }
+    }
+
+    // Populate Districts Dropdown
+    function populateDistrictsDropdown(districts) {
+        const select = document.getElementById('district-select');
+        select.innerHTML = '<option value="" style="color: #1c1917 !important; background-color: #ffffff !important;">🗺️ All Assam Districts (Show All Places)</option>';
+        districts.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = `${d.name} District (HQ: ${d.headquarters || d.name})`;
+            opt.style.color = '#1c1917';
+            opt.style.backgroundColor = '#ffffff';
+            select.appendChild(opt);
+        });
+
+        select.addEventListener('change', function(e) {
+            currentDistrictId = e.target.value ? parseInt(e.target.value) : null;
+            renderFilteredDestinations();
+        });
+    }
+
+    // Filter Logic
+    function getFilteredList() {
+        const q = document.getElementById('place-search-input').value.toLowerCase().trim();
+
+        return allDestinations.filter(d => {
+            const matchesDistrict = !currentDistrictId || d.district_id === currentDistrictId;
+            const matchesCategory = currentCategory === 'all' || d.category_code === currentCategory;
+            const matchesQuery = !q || 
+                d.name.toLowerCase().includes(q) || 
+                d.district_name.toLowerCase().includes(q) || 
+                d.description.toLowerCase().includes(q) ||
+                (d.tags && d.tags.some(t => t.toLowerCase().includes(q)));
+            return matchesDistrict && matchesCategory && matchesQuery;
+        });
+    }
+
+    // Render Filtered Destinations to Map and Grid
+    function renderFilteredDestinations() {
+        const filtered = getFilteredList();
+
+        // Update counts
+        document.getElementById('results-count-text').textContent = filtered.length;
+        document.getElementById('markers-count-badge').textContent = `${filtered.length} Places Plotted`;
+
+        // Update Spotlight Sidebar
+        updateSpotlightSidebar(filtered);
+
+        // Update Map Markers
+        plotMarkersOnMap(filtered);
+
+        // Update Cards Grid
+        renderCardsGrid(filtered);
+    }
+
+    // Plot Markers
+    function plotMarkersOnMap(places) {
+        markersLayer.clearLayers();
+        markersMap = {};
+
+        if (places.length === 0) return;
+
+        const bounds = [];
+
+        places.forEach(p => {
+            if (!p.lat || !p.lng) return;
+
+            const marker = L.marker([p.lat, p.lng], {
+                icon: createCustomPin(p),
+                title: p.name
+            });
+
+            // Rich Leaflet Popup
+            const popupContent = `
+                <div class="w-64 text-stone-800">
+                    <img src="${getPlaceImage(p)}" class="h-28 w-full object-cover rounded-t-xl" alt="${p.name}">
+                    <div class="p-3">
+                        <div class="flex items-center justify-between text-[10px] text-stone-500 mb-1">
+                            <span class="font-bold text-emerald-800 uppercase">${p.district_name}</span>
+                            <span class="font-semibold text-amber-700">${p.category}</span>
+                        </div>
+                        <h4 class="font-extrabold text-xs text-stone-900 leading-tight mb-1">${p.name}</h4>
+                        <p class="text-[11px] text-stone-600 line-clamp-2 mb-2 leading-relaxed">${p.description}</p>
+                        <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-1">
+                            <button onclick="openPlaceModal(${p.id})" class="px-2 py-1 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded text-[10px] font-bold transition">
+                                Details
+                            </button>
+                            <a href="/properties?district_id=${p.district_id}" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-[10px] font-bold transition">
+                                Stays in ${p.district_name}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            marker.bindPopup(popupContent);
+            marker.addTo(markersLayer);
+            markersMap[p.id] = marker;
+            bounds.push([p.lat, p.lng]);
+        });
+
+        // Fit map to markers bounds if specific district or small set
+        if (currentDistrictId && bounds.length > 0) {
+            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 11 });
+        } else if (!currentDistrictId) {
+            map.setView([26.2006, 92.9376], 7.5);
+        }
+    }
+
+    // Update Spotlight Sidebar Panel
+    function updateSpotlightSidebar(placesInFilter) {
+        const titleEl = document.getElementById('spotlight-title');
+        const descEl = document.getElementById('spotlight-desc');
+        const zoneEl = document.getElementById('spotlight-zone-badge');
+        const hqEl = document.getElementById('spotlight-hq-badge');
+        const dtoTitleEl = document.getElementById('spotlight-dto-title');
+        const dtoDescEl = document.getElementById('spotlight-dto-desc');
+        const countEl = document.getElementById('spotlight-places-count');
+        const listEl = document.getElementById('spotlight-places-list');
+        const staysBtn = document.getElementById('spotlight-homestays-btn');
+        const guidesBtn = document.getElementById('spotlight-guides-btn');
+        const staysLabel = document.getElementById('spotlight-homestay-label');
+        const guidesLabel = document.getElementById('spotlight-guide-label');
+
+        if (currentDistrictId) {
+            const dist = allDistricts.find(d => d.id === currentDistrictId);
+            const distPlaces = allDestinations.filter(d => d.district_id === currentDistrictId);
+            const distName = dist ? dist.name : 'Selected District';
+            const hqName = dist ? dist.headquarters : distName;
+            const dtoOffice = dist ? dist.dto_office_name : `District Tourism Office, ${distName}`;
+
+            titleEl.textContent = `${distName} District`;
+            zoneEl.textContent = distPlaces[0] ? distPlaces[0].zone : 'Territorial Jurisdiction';
+            hqEl.textContent = `HQ: ${hqName}`;
+            descEl.textContent = `${distName} district is overseen by ${dtoOffice} under the Assam Tourism Act 2024. Explore all registered tourist attractions, heritage monuments, and verified accommodations below.`;
+            dtoTitleEl.textContent = dtoOffice;
+            dtoDescEl.textContent = `Official statutory authority responsible for property inspection, tourist guide licenses, and grievance redressal in ${distName}.`;
+            countEl.textContent = `${distPlaces.length} Landmarks`;
+
+            staysBtn.href = `/properties?district_id=${currentDistrictId}`;
+            guidesBtn.href = `/guides?district_id=${currentDistrictId}`;
+            staysLabel.textContent = `View Homestays in ${distName}`;
+            guidesLabel.textContent = `Find Guides in ${distName}`;
+
+            // Populate Quick List
+            listEl.innerHTML = distPlaces.map(p => `
+                <div onclick="flyToPlace(${p.id})" class="p-2 rounded-lg bg-stone-50 hover:bg-emerald-50 border border-stone-200 hover:border-emerald-300 transition cursor-pointer flex items-center justify-between">
+                    <div class="truncate mr-2">
+                        <div class="text-xs font-bold text-stone-900 truncate">${p.name}</div>
+                        <div class="text-[10px] text-stone-500">${p.category}</div>
+                    </div>
+                    <i class="fa-solid fa-location-crosshairs text-stone-400 hover:text-emerald-700 text-xs"></i>
+                </div>
+            `).join('');
+
+        } else {
+            titleEl.textContent = "State of Assam";
+            zoneEl.textContent = "All Assam Overview";
+            hqEl.textContent = "HQ: Dispur";
+            descEl.textContent = "Assam is the gateway to Northeast India, bounded by the Eastern Himalayas, the mighty Brahmaputra river system, lush tea gardens, and rich tribal heritage. Select any district on the map or dropdown to see its specific tourist destinations.";
+            dtoTitleEl.textContent = "Assam Tourism Development";
+            dtoDescEl.textContent = "Official centralized administrative authority under Assam Tourism (Development and Registration) Act, 2024.";
+            countEl.textContent = `${allDestinations.length} Landmarks`;
+
+            staysBtn.href = "/properties";
+            guidesBtn.href = "/guides";
+            staysLabel.textContent = "View Homestays in Assam";
+            guidesLabel.textContent = "Find Certified Guides";
+
+            // Sample places in quick list
+            listEl.innerHTML = placesInFilter.slice(0, 6).map(p => `
+                <div onclick="flyToPlace(${p.id})" class="p-2 rounded-lg bg-stone-50 hover:bg-emerald-50 border border-stone-200 hover:border-emerald-300 transition cursor-pointer flex items-center justify-between">
+                    <div class="truncate mr-2">
+                        <div class="text-xs font-bold text-stone-900 truncate">${p.name}</div>
+                        <div class="text-[10px] text-stone-500">${p.district_name} • ${p.category}</div>
+                    </div>
+                    <i class="fa-solid fa-location-crosshairs text-stone-400 hover:text-emerald-700 text-xs"></i>
+                </div>
+            `).join('');
+        }
+    }
+
+    // Render Cards Grid
+    function renderCardsGrid(places) {
+        const grid = document.getElementById('destinations-grid');
+
+        if (places.length === 0) {
+            grid.innerHTML = `
+                <div class="col-span-3 text-center py-16 bg-white rounded-3xl border border-stone-200 p-8">
+                    <div class="w-14 h-14 rounded-full bg-stone-100 text-stone-400 flex items-center justify-center text-xl mx-auto mb-3">
+                        <i class="fa-solid fa-map-location"></i>
+                    </div>
+                    <h3 class="font-extrabold text-stone-900 text-base mb-1">No attractions match the current filter</h3>
+                    <p class="text-xs text-stone-500 mb-4">Try clearing your search keyword or selecting a different category.</p>
+                    <button onclick="resetAllFilters()" class="px-4 py-2 bg-emerald-700 text-white rounded-xl text-xs font-bold transition">Reset Filters</button>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = places.map(p => {
+            const config = categoryConfig[p.category_code] || { color: '#059669', icon: 'fa-map-pin' };
+            const highlightsHtml = p.highlights ? p.highlights.slice(0, 3).map(h => `
+                <li class="flex items-start gap-1.5 text-[11px] text-stone-600">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-[10px] mt-0.5"></i>
+                    <span class="line-clamp-1">${h}</span>
+                </li>
+            `).join('') : '';
+
+            return `
+                <div class="bg-white rounded-3xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+                    <div>
+                        <!-- Image Banner -->
+                        <div class="relative h-48 w-full overflow-hidden bg-stone-100">
+                            <img src="${getPlaceImage(p)}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider text-white shadow-sm" style="background-color: ${config.color}">
+                                    <i class="fa-solid ${config.icon} mr-0.5"></i> ${p.category}
+                                </span>
+                            </div>
+                            <div class="absolute bottom-3 left-3">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-stone-950/80 text-white backdrop-blur-sm">
+                                    <i class="fa-solid fa-location-dot text-emerald-400"></i> ${p.district_name} District
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-5">
+                            <h3 class="font-extrabold text-base text-stone-900 mb-1.5 leading-snug group-hover:text-emerald-800 transition">
+                                ${p.name}
+                            </h3>
+                            <p class="text-xs text-stone-600 leading-relaxed line-clamp-3 mb-3">
+                                ${p.description}
+                            </p>
+
+                            <!-- Highlights -->
+                            ${highlightsHtml ? `
+                                <div class="bg-stone-50 rounded-xl p-3 border border-stone-100 mb-3">
+                                    <ul class="space-y-1">
+                                        ${highlightsHtml}
+                                    </ul>
+                                </div>
+                            ` : ''}
+
+                            <div class="flex items-center justify-between text-[11px] text-stone-500 pt-2 border-t border-stone-100">
+                                <span><i class="fa-regular fa-calendar-check text-emerald-700 mr-1"></i> ${p.best_time_to_visit || 'Year-round'}</span>
+                                <span class="truncate max-w-[140px]" title="${p.nearest_hub}"><i class="fa-solid fa-route text-stone-400 mr-1"></i> ${p.nearest_hub || p.district_name}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Actions Footer -->
+                    <div class="p-5 pt-0 flex items-center justify-between gap-2">
+                        <button onclick="flyToPlace(${p.id})" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold rounded-xl transition flex items-center gap-1">
+                            <i class="fa-solid fa-crosshairs text-emerald-700"></i> Map
+                        </button>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="openPlaceModal(${p.id})" class="px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl transition">
+                                Details
+                            </button>
+                            <a href="/properties?district_id=${p.district_id}" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition">
+                                Stays
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Fly Map to Place & Open Popup
+    function flyToPlace(placeId) {
+        const place = allDestinations.find(d => d.id === placeId);
+        if (!place || !place.lat || !place.lng) return;
+
+        // Smooth zoom to place
+        map.flyTo([place.lat, place.lng], 13, { duration: 1.2 });
+
+        // Scroll to map smoothly
+        document.getElementById('assam-leaflet-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+        // Open popup
+        setTimeout(() => {
+            if (markersMap[placeId]) {
+                markersMap[placeId].openPopup();
+            }
+        }, 1300);
+    }
+
+    // Category Pill Switcher
+    function setCategoryFilter(cat) {
+        currentCategory = cat;
+        document.querySelectorAll('.category-pill').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+        renderFilteredDestinations();
+    }
+
+    // Reset All Filters
+    function resetAllFilters() {
+        currentCategory = 'all';
+        currentDistrictId = null;
+        document.getElementById('place-search-input').value = '';
+        document.getElementById('district-select').value = '';
+
+        document.querySelectorAll('.category-pill').forEach((btn, idx) => {
+            if (idx === 0) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+
+        renderFilteredDestinations();
+        map.setView([26.2006, 92.9376], 7.5);
+    }
+
+    // Search Input Event
+    document.getElementById('place-search-input').addEventListener('input', function() {
+        renderFilteredDestinations();
+    });
+
+    // Details Modal Logic
+    function openPlaceModal(placeId) {
+        const place = allDestinations.find(d => d.id === placeId);
+        if (!place) return;
+
+        document.getElementById('modal-img').src = getPlaceImage(place);
+        document.getElementById('modal-title').textContent = place.name;
+        document.getElementById('modal-category-badge').textContent = place.category;
+        document.getElementById('modal-district-badge').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${place.district_name} District`;
+        document.getElementById('modal-zone-badge').textContent = place.zone || 'Assam';
+        document.getElementById('modal-description').textContent = place.description;
+        document.getElementById('modal-best-time').textContent = place.best_time_to_visit || 'October to April';
+        document.getElementById('modal-nearest-hub').textContent = place.nearest_hub || `${place.district_name} HQ`;
+
+        const hlList = document.getElementById('modal-highlights');
+        hlList.innerHTML = '';
+        if (place.highlights) {
+            place.highlights.forEach(h => {
+                const li = document.createElement('li');
+                li.className = "flex items-start gap-2";
+                li.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mt-0.5 text-xs"></i> <span>${h}</span>`;
+                hlList.appendChild(li);
+            });
+        }
+
+        document.getElementById('modal-homestays-btn').href = `/properties?district_id=${place.district_id}`;
+        document.getElementById('modal-fly-btn').onclick = function() {
+            closePlaceModal();
+            flyToPlace(place.id);
+        };
+
+        document.getElementById('place-modal').classList.remove('hidden');
+    }
+
+    function closePlaceModal() {
+        document.getElementById('place-modal').classList.add('hidden');
+    }
+
+    // Close modal on click outside
+    document.getElementById('place-modal').addEventListener('click', function(e) {
+        if (e.target === this) closePlaceModal();
+    });
+
+    // Run on page load
+    document.addEventListener('DOMContentLoaded', initData);
+</script>
+{% endblock %}

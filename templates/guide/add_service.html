@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+
+{% block title %}Add Guide Service / Package - Assam Tourism Act 2024{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-8">
+        <a href="/guide/dashboard" class="text-xs font-bold text-emerald-800 hover:underline flex items-center gap-1 mb-2">
+            <i class="fa-solid fa-arrow-left"></i> Back to Guide Dashboard
+        </a>
+        <span class="text-xs font-bold text-sky-800 uppercase tracking-widest">Form 2.D - 2.G | Assam Tourism Act 2024</span>
+        <h1 class="text-3xl font-black text-stone-900">Register Guide Service / Package</h1>
+        <p class="text-xs text-stone-500 mt-1">
+            Submitted packages are automatically routed to your District Tourism Officer (DTO) for statutory safety evaluation and publishing.
+        </p>
+    </div>
+
+    <!-- Statutory Workflow Alert -->
+    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-xs text-sky-950 mb-8 flex items-start gap-3">
+        <i class="fa-solid fa-circle-info text-sky-600 text-lg mt-0.5"></i>
+        <div>
+            <strong class="font-bold">Statutory Approval Process:</strong>
+            After submission, this package enters <span class="font-bold underline">DTO Review (pending_dto)</span>. Once the District Tourism Officer verifies safety compliance, your package becomes publicly listed and bookable for tourists.
+        </div>
+    </div>
+
+    <form id="add-package-form" class="space-y-8 bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
+        <div id="pkg-msg" class="hidden p-4 rounded-xl text-xs font-medium"></div>
+
+        <!-- Section 2.D: Package / Service Details -->
+        <div class="space-y-4">
+            <h3 class="text-base font-bold text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">D</span>
+                Section 2.D: Package / Service Details
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Package / Service Name *</label>
+                    <input type="text" id="pkg-name" required placeholder="e.g. Kaziranga Elephant Safari & Birding Trail" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Primary Destination / Attraction *</label>
+                    <input type="text" id="pkg-dest" required placeholder="e.g. Kaziranga Central Range, Kohora" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Assam District (DTO Jurisdiction) *</label>
+                    <select id="pkg-district" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600 font-medium">
+                        <option value="">-- Select District --</option>
+                        <!-- Injected via JS -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Tour Duration *</label>
+                    <input type="text" id="pkg-duration" required placeholder="e.g. 1 Day / 4 Hours" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Min Tourists</label>
+                        <input type="number" id="pkg-min" value="1" min="1" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Max Tourists</label>
+                        <input type="number" id="pkg-max" value="8" min="1" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Price Per Person (₹ INR) *</label>
+                    <input type="number" id="pkg-price" required placeholder="e.g. 2500" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600 font-bold">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Starting / Meeting Point</label>
+                    <input type="text" id="pkg-start" placeholder="e.g. Kohora Safari Main Gate" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Detailed Itinerary & Description *</label>
+                    <textarea id="pkg-desc" rows="4" required placeholder="Describe the sequence of activities, sights, cultural context..." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Inclusions</label>
+                    <input type="text" id="pkg-inclusions" placeholder="e.g. Guide fee, binoculars, entry permits" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Exclusions</label>
+                    <input type="text" id="pkg-exclusions" placeholder="e.g. Elephant ride ticket, camera tax, meals" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2.E: Safety Information -->
+        <div class="space-y-4 pt-4">
+            <h3 class="text-base font-bold text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black">E</span>
+                Section 2.E: Adventure & General Safety Information
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Activity Classification</label>
+                    <select id="pkg-activity-type" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                        <option value="Wildlife Safari">Wildlife Safari</option>
+                        <option value="Cultural Heritage Trail">Cultural Heritage Trail</option>
+                        <option value="Birdwatching Expedition">Birdwatching Expedition</option>
+                        <option value="River Trekking & Island Trail">River Trekking & Island Trail</option>
+                        <option value="Tea Garden Walking Tour">Tea Garden Walking Tour</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Emergency Contact Number</label>
+                    <input type="text" id="pkg-emergency" placeholder="e.g. +91 94350 88776" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Safety Briefing / Protocol</label>
+                    <input type="text" id="pkg-safety-instructions" placeholder="e.g. Follow naturalist instructions; maintain silence around wildlife; life jackets on boats." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2.F: Showcase Image -->
+        <div class="space-y-4 pt-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-stone-200 pb-2 gap-2">
+                <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-black">F</span>
+                    Section 2.F: Package Showcase Image
+                </h3>
+                <span class="text-xs text-stone-500 font-medium">Upload custom photo or choose official preset</span>
+            </div>
+
+            <!-- Mode Selector Tabs -->
+            <div class="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-3">
+                <button type="button" id="tab-btn-upload" onclick="switchImageMode('upload')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 text-white shadow-sm flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload Picture Manually
+                </button>
+                <button type="button" id="tab-btn-preset" onclick="switchImageMode('preset')" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-images"></i> Official Preset Library
+                </button>
+                <button type="button" id="tab-btn-url" onclick="switchImageMode('url')" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-link"></i> Direct Photo URL
+                </button>
+            </div>
+
+            <!-- Mode 1: Manual File Upload -->
+            <div id="image-panel-upload" class="space-y-3">
+                <div id="dropzone" onclick="document.getElementById('pkg-file-input').click()" class="border-2 border-dashed border-stone-300 hover:border-emerald-600 rounded-2xl p-6 text-center bg-stone-50 hover:bg-emerald-50/40 transition cursor-pointer group">
+                    <input type="file" id="pkg-file-input" accept="image/jpeg,image/png,image/webp,image/jpg" class="hidden">
+                    <div class="flex flex-col items-center justify-center pointer-events-none">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-2.5 group-hover:scale-110 transition-transform shadow-sm">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <div class="text-sm font-bold text-stone-800">
+                            Click to browse photo from your device or drag & drop here
+                        </div>
+                        <div class="text-xs text-stone-500 mt-1">
+                            Supports JPG, PNG, WEBP (Max 10MB • Recommended landscape 1200×800)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Progress / Status -->
+                <div id="upload-status" class="hidden p-3 rounded-xl text-xs font-medium bg-stone-100 border border-stone-200 flex items-center justify-between">
+                    <span id="upload-status-text" class="flex items-center gap-2">
+                        <i class="fa-solid fa-spinner fa-spin text-emerald-600"></i> Uploading photo...
+                    </span>
+                    <button type="button" id="remove-uploaded-btn" onclick="clearUploadedImage()" class="text-xs text-red-600 hover:text-red-800 font-bold hidden flex items-center gap-1">
+                        <i class="fa-solid fa-trash"></i> Remove
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mode 2: Official Presets -->
+            <div id="image-panel-preset" class="hidden space-y-2">
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Showcase Photo Preset</label>
+                <select id="pkg-preset-select" onchange="onPresetSelected()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600 font-medium">
+                    <option value="/static/images/rhino.jpg">Kaziranga One-Horned Rhino Photo (/static/images/rhino.jpg)</option>
+                    <option value="/static/images/bihu_dance.jpg">Rongali Bihu Cultural Dance Photo (/static/images/bihu_dance.jpg)</option>
+                    <option value="/static/images/river.jpg">Brahmaputra River Majuli Photo (/static/images/river.jpg)</option>
+                    <option value="/static/images/tea.jpg">Assam Tea Gardens Photo (/static/images/tea.jpg)</option>
+                </select>
+            </div>
+
+            <!-- Mode 3: Custom URL Input -->
+            <div id="image-panel-url" class="hidden space-y-2">
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Direct Image URL</label>
+                <div class="flex gap-2">
+                    <input type="url" id="pkg-url-input" placeholder="https://example.com/tour-photo.jpg" class="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                    <button type="button" onclick="applyCustomUrl()" class="px-4 py-2.5 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-lg transition">
+                        Preview
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden input holding final image URL for form submission -->
+            <input type="hidden" id="pkg-image-select" name="image_url" value="/static/images/rhino.jpg">
+
+            <!-- Live Image Preview Card -->
+            <div class="mt-3 p-3.5 bg-stone-50 rounded-xl border border-stone-200">
+                <div class="flex items-center justify-between text-xs font-bold text-stone-700 mb-2">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-eye text-emerald-600"></i> Package Photo Live Preview</span>
+                    <span id="preview-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-stone-200 text-stone-700">Default Preset</span>
+                </div>
+                <div class="relative w-full h-48 sm:h-56 rounded-lg overflow-hidden bg-stone-200 border border-stone-300">
+                    <img id="pkg-live-preview" src="/static/images/rhino.jpg" alt="Package Showcase Preview" class="w-full h-full object-cover">
+                    <div id="preview-filename-overlay" class="absolute bottom-2 left-2 bg-stone-900/80 backdrop-blur-sm text-white px-2.5 py-1 rounded text-[11px] font-mono truncate max-w-[90%]">
+                        /static/images/rhino.jpg
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2.G: Declarations -->
+        <div class="pt-4 border-t border-stone-200 space-y-3">
+            <div class="flex items-start gap-2.5 text-xs text-stone-600">
+                <input type="checkbox" id="pkg-declare" required class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                <label for="pkg-declare">
+                    <strong>Section 2.G Declaration:</strong> I hereby certify that the information provided is true and accurate. I undertake to abide by the codes of conduct and safety regulations prescribed under the Assam Tourism (Development and Registration) Act, 2024.
+                </label>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-4">
+            <button type="submit" id="pkg-submit-btn" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i> Submit to DTO for Review
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadDistricts() {
+        try {
+            const res = await fetch('/api/public/districts');
+            if (res.ok) {
+                const list = await res.json();
+                const sel = document.getElementById('pkg-district');
+                list.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.textContent = `${d.name} (${d.dto_office_name})`;
+                    sel.appendChild(opt);
+                });
+            }
+        } catch(e) {}
+    }
+    loadDistricts();
+
+    // Image Handling Logic (Manual Upload, Preset, URL)
+    let currentImageMode = 'upload';
+
+    function switchImageMode(mode) {
+        currentImageMode = mode;
+        const uploadPanel = document.getElementById('image-panel-upload');
+        const presetPanel = document.getElementById('image-panel-preset');
+        const urlPanel = document.getElementById('image-panel-url');
+
+        const btnUpload = document.getElementById('tab-btn-upload');
+        const btnPreset = document.getElementById('tab-btn-preset');
+        const btnUrl = document.getElementById('tab-btn-url');
+
+        const inactiveClass = "px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 flex items-center gap-1.5 transition";
+        const activeClass = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 text-white shadow-sm flex items-center gap-1.5 transition";
+
+        btnUpload.className = mode === 'upload' ? activeClass : inactiveClass;
+        btnPreset.className = mode === 'preset' ? activeClass : inactiveClass;
+        btnUrl.className = mode === 'url' ? activeClass : inactiveClass;
+
+        uploadPanel.classList.toggle('hidden', mode !== 'upload');
+        presetPanel.classList.toggle('hidden', mode !== 'preset');
+        urlPanel.classList.toggle('hidden', mode !== 'url');
+
+        if (mode === 'preset') {
+            onPresetSelected();
+        }
+    }
+
+    function updatePreview(url, sourceBadge, label) {
+        document.getElementById('pkg-image-select').value = url;
+        const previewImg = document.getElementById('pkg-live-preview');
+        previewImg.src = url;
+        const badge = document.getElementById('preview-badge');
+        badge.textContent = sourceBadge;
+        badge.className = sourceBadge.includes('Uploaded')
+            ? "px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800"
+            : "px-2 py-0.5 rounded text-[11px] font-semibold bg-stone-200 text-stone-700";
+        document.getElementById('preview-filename-overlay').textContent = label || url;
+    }
+
+    function onPresetSelected() {
+        const sel = document.getElementById('pkg-preset-select');
+        updatePreview(sel.value, 'Official Preset', sel.options[sel.selectedIndex].text);
+    }
+
+    function applyCustomUrl() {
+        const url = document.getElementById('pkg-url-input').value.trim();
+        if (url) {
+            updatePreview(url, 'Custom URL', url);
+        }
+    }
+
+    function clearUploadedImage() {
+        document.getElementById('pkg-file-input').value = '';
+        document.getElementById('upload-status').classList.add('hidden');
+        document.getElementById('remove-uploaded-btn').classList.add('hidden');
+        const presetVal = document.getElementById('pkg-preset-select').value;
+        updatePreview(presetVal, 'Default Preset', '/static/images/rhino.jpg');
+    }
+
+    // Drag-and-drop & Manual Upload Listeners
+    const fileInput = document.getElementById('pkg-file-input');
+    const dropzone = document.getElementById('dropzone');
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.add('border-emerald-600', 'bg-emerald-50');
+        }, false);
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.remove('border-emerald-600', 'bg-emerald-50');
+        }, false);
+    });
+    dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files && files.length > 0) {
+            handleFileUpload(files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', function(e) {
+        if (this.files && this.files[0]) {
+            handleFileUpload(this.files[0]);
+        }
+    });
+
+    async function handleFileUpload(file) {
+        const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+        if (!validTypes.includes(file.type)) {
+            alert('Please select a valid image file (JPG, PNG, or WEBP).');
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            alert('File size exceeds 10MB limit. Please upload a smaller photo.');
+            return;
+        }
+
+        const statusBox = document.getElementById('upload-status');
+        const statusText = document.getElementById('upload-status-text');
+        const removeBtn = document.getElementById('remove-uploaded-btn');
+
+        statusBox.classList.remove('hidden');
+        statusBox.className = "p-3 rounded-xl text-xs font-medium bg-emerald-50 border border-emerald-200 flex items-center justify-between text-emerald-900";
+        statusText.innerHTML = `<span class="flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-emerald-700"></i> Uploading <strong>${file.name}</strong> (${Math.round(file.size / 1024)} KB)...</span>`;
+        removeBtn.classList.add('hidden');
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('category', 'guide_images');
+
+        try {
+            let res = await fetch('/api/guide/upload-image', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!res.ok) {
+                res = await fetch('/api/public/upload-image?category=guide_images', {
+                    method: 'POST',
+                    body: formData
+                });
+            }
+
+            const data = await res.json();
+            if (res.ok && data.url) {
+                statusBox.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-100 border border-emerald-300 flex items-center justify-between text-emerald-950";
+                statusText.innerHTML = `<span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-700 text-sm"></i> Uploaded: <strong>${data.filename || file.name}</strong></span>`;
+                removeBtn.classList.remove('hidden');
+                updatePreview(data.url, 'Custom Photo Uploaded', data.filename || file.name);
+            } else {
+                throw new Error(data.detail || 'Upload failed');
+            }
+        } catch (err) {
+            statusBox.className = "p-3 rounded-xl text-xs font-semibold bg-red-100 border border-red-300 flex items-center justify-between text-red-950";
+            statusText.innerHTML = `<span class="flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-red-700"></i> ${err.message || 'Upload failed. Please try again.'}</span>`;
+            removeBtn.classList.remove('hidden');
+        }
+    }
+
+    document.getElementById('add-package-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const msgDiv = document.getElementById('pkg-msg');
+        const btn = document.getElementById('pkg-submit-btn');
+        msgDiv.className = 'hidden';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Submitting to DTO...';
+
+        const payload = {
+            package_name: document.getElementById('pkg-name').value.trim(),
+            destination: document.getElementById('pkg-dest').value.trim(),
+            district_id: parseInt(document.getElementById('pkg-district').value),
+            duration: document.getElementById('pkg-duration').value.trim(),
+            min_tourists: parseInt(document.getElementById('pkg-min').value),
+            max_tourists: parseInt(document.getElementById('pkg-max').value),
+            price_per_person: parseInt(document.getElementById('pkg-price').value),
+            start_point: document.getElementById('pkg-start').value.trim(),
+            description: document.getElementById('pkg-desc').value.trim(),
+            inclusions: document.getElementById('pkg-inclusions').value.trim(),
+            exclusions: document.getElementById('pkg-exclusions').value.trim(),
+            activity_type: document.getElementById('pkg-activity-type').value,
+            emergency_contact: document.getElementById('pkg-emergency').value.trim(),
+            safety_instructions: document.getElementById('pkg-safety-instructions').value.trim(),
+            image_url: document.getElementById('pkg-image-select').value
+        };
+
+        try {
+            const res = await fetch('/api/guide/packages', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                msgDiv.textContent = 'Package successfully registered and routed to DTO! Status: pending_dto.';
+                msgDiv.className = 'p-4 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 block';
+                setTimeout(() => {
+                    window.location.href = '/guide/dashboard';
+                }, 1500);
+            } else {
+                msgDiv.textContent = data.detail || 'Failed to submit package.';
+                msgDiv.className = 'p-4 rounded-xl text-xs font-bold bg-red-100 text-red-900 border border-red-300 block';
+            }
+        } catch(e) {
+            msgDiv.textContent = 'Connection error. Please try again.';
+            msgDiv.className = 'p-4 rounded-xl text-xs font-bold bg-red-100 text-red-900 border border-red-300 block';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit to DTO for Review';
+        }
+    });
+</script>
+{% endblock %}

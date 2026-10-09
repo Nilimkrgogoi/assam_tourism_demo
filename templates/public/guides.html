@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Certified Tourist Guides - Awesome Assam{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+        <div>
+            <span class="text-xs font-bold text-sky-800 uppercase tracking-widest" data-i18n="guide_eyebrow">Licensed Guide Packages</span>
+            <h1 class="text-3xl font-black text-stone-900" data-i18n="guide_title">Certified Tour Guides & Packages</h1>
+            <p class="text-xs text-stone-500 mt-1" data-i18n="guide_desc">Verified by District Tourism Officers under Assam Tourism Act 2024</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-1 bg-sky-100 text-sky-900 border border-sky-300 rounded-lg text-xs font-bold">
+                <i class="fa-solid fa-certificate"></i> <span data-i18n="guide_stat_badge">Government Certified Guides</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm mb-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input type="text" id="pkg-search-input" placeholder="Search by tour name, place..." data-i18n-placeholder="guide_search_ph" class="px-3.5 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+
+        <select id="pkg-district-filter" class="px-3.5 py-2 text-xs bg-white border border-stone-300 rounded-lg text-stone-900 font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none" style="color: #1c1917 !important; background-color: #ffffff !important;">
+            <option value="" style="color: #1c1917 !important; background-color: #ffffff !important;" data-i18n="prop_opt_all_districts">All Assam Districts</option>
+        </select>
+
+        <button onclick="applyPkgFilters()" class="py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-filter"></i> <span data-i18n="guide_btn_filter">Filter Packages</span>
+        </button>
+    </div>
+
+    <!-- Guides Grid -->
+    <div id="packages-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="col-span-2 text-center py-12 text-xs text-stone-400">
+            <i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Loading certified guide packages...
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Book Package -->
+<div id="book-pkg-modal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-2xl p-6 shadow-2xl border border-stone-200">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
+            <div>
+                <span class="text-[10px] font-bold uppercase text-sky-700 tracking-wider">Book Certified Guide</span>
+                <h3 class="text-base font-bold text-stone-900" id="book-pkg-title">Reserve Guide Package</h3>
+            </div>
+            <button onclick="closeBookPkgModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <form id="book-pkg-form" class="space-y-4">
+            <input type="hidden" id="book-pkg-id">
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Tour Date</label>
+                    <input type="date" id="book-pkg-date" required class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Participants</label>
+                    <input type="number" id="book-pkg-guests" value="2" min="1" max="15" required class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg">
+                </div>
+            </div>
+
+            <div class="p-3 bg-stone-50 rounded-xl text-xs space-y-1">
+                <div class="flex justify-between text-stone-600">
+                    <span>Rate Per Person:</span>
+                    <span id="book-pkg-rate-display" class="font-bold">₹ 2,500</span>
+                </div>
+                <div class="flex justify-between text-stone-900 font-bold border-t border-stone-200 pt-1">
+                    <span>Total (Est.):</span>
+                    <span id="book-pkg-total-display" class="text-emerald-800">₹ 5,000</span>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeBookPkgModal()" class="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-lg">Cancel</button>
+                <button type="submit" id="book-pkg-submit-btn" class="px-5 py-2 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg shadow">
+                    Confirm Tour Booking
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let allPackages = [];
+    let currentPkgRate = 2500;
+
+    async function loadDistricts() {
+        try {
+            const res = await fetch('/api/public/districts');
+            if (res.ok) {
+                const list = await res.json();
+                const sel = document.getElementById('pkg-district-filter');
+                list.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.textContent = `${d.name} (${d.headquarters || 'Assam'})`;
+                    opt.style.color = '#1c1917';
+                    opt.style.backgroundColor = '#ffffff';
+                    sel.appendChild(opt);
+                });
+            }
+        } catch(e) {}
+    }
+    loadDistricts();
+
+    async function fetchPackages() {
+        try {
+            const res = await fetch('/api/public/packages');
+            if (res.ok) {
+                allPackages = await res.json();
+                renderPackages(allPackages);
+            }
+        } catch(e) {
+            console.error(e);
+        }
+    }
+    fetchPackages();
+
+    function renderPackages(pkgs) {
+        const grid = document.getElementById('packages-grid');
+        if (pkgs.length === 0) {
+            grid.innerHTML = '<div class="col-span-2 text-center py-12 text-xs text-stone-400">No approved packages found.</div>';
+            return;
+        }
+
+        grid.innerHTML = pkgs.map(p => `
+            <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm flex flex-col sm:flex-row gap-5 justify-between">
+                <img src="${p.image_url || '/static/images/rhino.jpg'}" class="w-full sm:w-44 h-44 object-cover rounded-xl">
+                <div class="flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs font-semibold text-sky-800 mb-1">
+                            <span class="px-2 py-0.5 bg-sky-100 rounded">${p.duration}</span>
+                            <span>• ${p.district ? p.district.name : 'Assam'}</span>
+                            <span class="text-amber-600 font-bold ml-auto"><i class="fa-solid fa-star"></i> ${p.rating}</span>
+                        </div>
+                        <h4 class="font-bold text-base text-stone-900 mb-1">${p.package_name}</h4>
+                        <div class="text-xs text-stone-600 mb-2">Destination: <strong>${p.destination}</strong></div>
+                        <p class="text-xs text-stone-600 line-clamp-2 mb-3">${p.description}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+                        <div>
+                            <span class="text-[11px] text-stone-500">Rate / Person</span>
+                            <div class="font-bold text-stone-900 text-sm">₹ ${p.price_per_person.toLocaleString()}</div>
+                        </div>
+                        <button onclick="openBookPkgModal(${p.id}, '${p.package_name.replace(/'/g, "\\'")}', ${p.price_per_person})" class="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition">
+                            Book Tour
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function applyPkgFilters() {
+        const q = document.getElementById('pkg-search-input').value.toLowerCase().trim();
+        const distId = document.getElementById('pkg-district-filter').value;
+
+        const filtered = allPackages.filter(p => {
+            const matchesQ = !q || p.package_name.toLowerCase().includes(q) || p.destination.toLowerCase().includes(q);
+            const matchesDist = !distId || p.district_id == distId;
+            return matchesQ && matchesDist;
+        });
+
+        renderPackages(filtered);
+    }
+
+    function openBookPkgModal(id, title, rate) {
+        document.getElementById('book-pkg-id').value = id;
+        document.getElementById('book-pkg-title').textContent = title;
+        currentPkgRate = rate;
+        document.getElementById('book-pkg-rate-display').textContent = `₹ ${rate.toLocaleString()}`;
+        document.getElementById('book-pkg-total-display').textContent = `₹ ${(rate * 2).toLocaleString()}`;
+
+        const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+        document.getElementById('book-pkg-date').value = tomorrow;
+
+        document.getElementById('book-pkg-modal').classList.remove('hidden');
+    }
+
+    function closeBookPkgModal() {
+        document.getElementById('book-pkg-modal').classList.add('hidden');
+    }
+
+    document.getElementById('book-pkg-guests').addEventListener('input', function(e) {
+        const count = parseInt(e.target.value) || 1;
+        document.getElementById('book-pkg-total-display').textContent = `₹ ${(currentPkgRate * count).toLocaleString()}`;
+    });
+
+    document.getElementById('book-pkg-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const pkgId = parseInt(document.getElementById('book-pkg-id').value);
+        const tourDate = document.getElementById('book-pkg-date').value;
+        const guests = parseInt(document.getElementById('book-pkg-guests').value);
+        const btn = document.getElementById('book-pkg-submit-btn');
+
+        btn.disabled = true;
+        btn.textContent = 'Confirming...';
+
+        try {
+            const res = await fetch('/api/bookings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    booking_type: 'guide_package',
+                    service_id: pkgId,
+                    start_date: tourDate,
+                    end_date: tourDate,
+                    guests_count: guests
+                })
+            });
+
+            if (res.status === 401) {
+                alert('Please login or register to complete your booking.');
+                window.location.href = '/auth/login';
+                return;
+            }
+
+            const data = await res.json();
+            if (res.ok) {
+                alert(`Tour booked successfully! Reference: ${data.booking_reference}.`);
+                closeBookPkgModal();
+                window.location.href = '/tourist/dashboard';
+            } else {
+                alert(data.detail || 'Booking failed.');
+            }
+        } catch(e) {
+            alert('Connection error.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Confirm Tour Booking';
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}Register Homestay / Property - Assam Tourism Act 2024{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-8">
+        <a href="/property-owner/dashboard" class="text-xs font-bold text-emerald-800 hover:underline flex items-center gap-1 mb-2">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <span class="text-xs font-bold text-amber-800 uppercase tracking-widest">Form 1.A - 1.G | Assam Tourism Act 2024</span>
+        <h1 class="text-3xl font-black text-stone-900">Homestay / Accommodation Registration Form</h1>
+        <p class="text-xs text-stone-500 mt-1">
+            Official application under Section 4 of the Assam Tourism (Development and Registration) Act, 2024.
+        </p>
+    </div>
+
+    <!-- Statutory Routing Notice -->
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 mb-8 flex items-start gap-3">
+        <i class="fa-solid fa-shield-halved text-amber-600 text-lg mt-0.5"></i>
+        <div>
+            <strong class="font-bold">Automated District Routing:</strong>
+            Selecting your property's district will immediately route this registration to your designated <span class="font-bold underline">District Tourism Officer (DTO)</span> for statutory inspection, certificate issuance, and public portal publishing.
+        </div>
+    </div>
+
+    <form id="register-property-form" class="space-y-8 bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
+        <div id="prop-msg" class="hidden p-4 rounded-xl text-xs font-medium"></div>
+
+        <!-- Section 1.A: Owner Details -->
+        <div class="space-y-4">
+            <h3 class="text-base font-bold text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">A</span>
+                Section 1.A: Owner Additional Information
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Father's / Spouse's Name</label>
+                    <input type="text" id="owner-father" placeholder="e.g. Late Deben Saikia" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Identity Proof Type</label>
+                    <select id="owner-id-type" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                        <option value="Aadhaar">Aadhaar Card (12-digit)</option>
+                        <option value="Passport">Indian Passport</option>
+                        <option value="Voter ID">Election EPIC / Voter ID</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Identity Document Number</label>
+                    <input type="text" id="owner-id-num" placeholder="e.g. XXXX-XXXX-XXXX" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1.B: Property Information -->
+        <div class="space-y-4 pt-4">
+            <h3 class="text-base font-bold text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-black">B</span>
+                Section 1.B: Property Information
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Property Name / Trade Name *</label>
+                    <input type="text" id="prop-name" required placeholder="e.g. Kaziranga Wild Haven Homestay" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600 font-bold">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Accommodation Type *</label>
+                    <select id="prop-type" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                        <option value="homestay">Homestay (Rural / Traditional)</option>
+                        <option value="resort">Eco-Resort / Cottage</option>
+                        <option value="guest_house">Licensed Guest House</option>
+                        <option value="hotel">Boutique Heritage Hotel</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Assam District (DTO Office Jurisdiction) *</label>
+                    <select id="prop-district" required class="w-full px-3.5 py-2.5 bg-emerald-50/50 border border-emerald-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600 font-medium">
+                        <option value="">-- Select Assam District --</option>
+                        <!-- Injected via JS -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Pin Code *</label>
+                    <input type="text" id="prop-pin" required placeholder="e.g. 785609" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Tourism Theme / Category</label>
+                    <select id="prop-theme" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                        <option value="wildlife">Wildlife & Nature</option>
+                        <option value="river">River Island & Majuli</option>
+                        <option value="tea">Tea Heritage</option>
+                        <option value="culture">Folk Culture & Village</option>
+                    </select>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Physical Address *</label>
+                    <input type="text" id="prop-address" required placeholder="e.g. Village Kohora, Near Central Safari Gate" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Detailed Property Description *</label>
+                    <textarea id="prop-desc" rows="3" required placeholder="Describe accommodation, scenic view, local food options..." class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1.C: Accommodation Details -->
+        <div class="space-y-4 pt-4">
+            <h3 class="text-base font-bold text-stone-900 border-b border-stone-200 pb-2 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-800 flex items-center justify-center text-xs font-black">C</span>
+                Section 1.C: Accommodation Capacity & Facilities
+            </h3>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Total Rooms *</label>
+                    <input type="number" id="prop-rooms" value="4" min="1" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Total Beds</label>
+                    <input type="number" id="prop-beds" value="8" min="1" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Max Guests *</label>
+                    <input type="number" id="prop-capacity" value="8" min="1" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Base Price / Night (₹) *</label>
+                    <input type="number" id="prop-price" value="2500" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600 font-bold">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Available Facilities & Amenities</label>
+                <input type="text" id="prop-facilities" value="Wi-Fi, Parking, Restaurant, Hot Water, Power Backup, Bonfire" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+            </div>
+        </div>
+
+        <!-- Section 1.F: Photos -->
+        <div class="space-y-4 pt-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-stone-200 pb-2 gap-2">
+                <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center text-xs font-black">F</span>
+                    Section 1.F: Front Showcase Image
+                </h3>
+                <span class="text-xs text-stone-500 font-medium">Upload custom photo or choose official preset</span>
+            </div>
+
+            <!-- Mode Selector Tabs -->
+            <div class="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-3">
+                <button type="button" id="prop-tab-btn-upload" onclick="switchPropImageMode('upload')" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 text-white shadow-sm flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Upload Picture Manually
+                </button>
+                <button type="button" id="prop-tab-btn-preset" onclick="switchPropImageMode('preset')" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-images"></i> Official Presets
+                </button>
+                <button type="button" id="prop-tab-btn-url" onclick="switchPropImageMode('url')" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-link"></i> Direct URL
+                </button>
+            </div>
+
+            <!-- Mode 1: Manual File Upload -->
+            <div id="prop-image-panel-upload" class="space-y-3">
+                <div id="prop-dropzone" onclick="document.getElementById('prop-file-input').click()" class="border-2 border-dashed border-stone-300 hover:border-emerald-600 rounded-2xl p-6 text-center bg-stone-50 hover:bg-emerald-50/40 transition cursor-pointer group">
+                    <input type="file" id="prop-file-input" accept="image/jpeg,image/png,image/webp,image/jpg" class="hidden">
+                    <div class="flex flex-col items-center justify-center pointer-events-none">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-2.5 group-hover:scale-110 transition-transform shadow-sm">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <div class="text-sm font-bold text-stone-800">
+                            Click to browse homestay photo or drag & drop here
+                        </div>
+                        <div class="text-xs text-stone-500 mt-1">
+                            Supports JPG, PNG, WEBP (Max 10MB • Landscape front facade recommended)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Progress / Status -->
+                <div id="prop-upload-status" class="hidden p-3 rounded-xl text-xs font-medium bg-stone-100 border border-stone-200 flex items-center justify-between">
+                    <span id="prop-upload-status-text" class="flex items-center gap-2">
+                        <i class="fa-solid fa-spinner fa-spin text-emerald-600"></i> Uploading photo...
+                    </span>
+                    <button type="button" id="prop-remove-uploaded-btn" onclick="clearPropUploadedImage()" class="text-xs text-red-600 hover:text-red-800 font-bold hidden flex items-center gap-1">
+                        <i class="fa-solid fa-trash"></i> Remove
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mode 2: Official Presets -->
+            <div id="prop-image-panel-preset" class="hidden space-y-2">
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Select from Verified Architecture Library</label>
+                <select id="prop-preset-select" onchange="onPropPresetSelected()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600 font-medium">
+                    <option value="/static/images/homestay_bamboo.jpg">Traditional Assamese Chang Ghar Bamboo Stilt Homestay (/static/images/homestay_bamboo.jpg)</option>
+                    <option value="/static/images/homestay_tea.jpg">Colonial Heritage Tea Planter Bungalow (/static/images/homestay_tea.jpg)</option>
+                    <option value="/static/images/homestay_river.jpg">Brahmaputra Riverside Cottage & Wooden Deck (/static/images/homestay_river.jpg)</option>
+                    <option value="/static/images/homestay_kaziranga.jpg">Kaziranga Thatched Eco-Lodge & Garden (/static/images/homestay_kaziranga.jpg)</option>
+                    <option value="/static/images/homestay_hills.jpg">Haflong Dima Hasao Mountain Mist Homestay (/static/images/homestay_hills.jpg)</option>
+                </select>
+            </div>
+
+            <!-- Mode 3: Custom URL Input -->
+            <div id="prop-image-panel-url" class="hidden space-y-2">
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Direct Image URL</label>
+                <div class="flex gap-2">
+                    <input type="url" id="prop-url-input" placeholder="https://example.com/homestay.jpg" class="flex-1 px-3.5 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-600">
+                    <button type="button" onclick="applyPropCustomUrl()" class="px-4 py-2.5 bg-stone-800 hover:bg-stone-900 text-white text-xs font-bold rounded-lg transition">
+                        Preview
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hidden input holding final image URL for form submission -->
+            <input type="hidden" id="prop-image-select" name="front_image_url" value="/static/images/homestay_bamboo.jpg">
+
+            <!-- Live Image Preview Card -->
+            <div class="mt-3 p-3.5 bg-stone-50 rounded-xl border border-stone-200">
+                <div class="flex items-center justify-between text-xs font-bold text-stone-700 mb-2">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-eye text-emerald-600"></i> Property Front Live Preview</span>
+                    <span id="prop-preview-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-stone-200 text-stone-700">Default Preset</span>
+                </div>
+                <div class="relative w-full h-48 sm:h-56 rounded-lg overflow-hidden bg-stone-200 border border-stone-300">
+                    <img id="prop-live-preview" src="/static/images/homestay_bamboo.jpg" alt="Homestay Showcase Preview" class="w-full h-full object-cover">
+                    <div id="prop-preview-filename-overlay" class="absolute bottom-2 left-2 bg-stone-900/80 backdrop-blur-sm text-white px-2.5 py-1 rounded text-[11px] font-mono truncate max-w-[90%]">
+                        /static/images/homestay_bamboo.jpg
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1.G: Declarations -->
+        <div class="pt-4 border-t border-stone-200 space-y-3">
+            <div class="flex items-start gap-2.5 text-xs text-stone-600">
+                <input type="checkbox" id="prop-declare" required class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                <label for="prop-declare">
+                    <strong>Section 1.G Statutory Undertaking:</strong> I hereby declare that the premises comply with structural, fire, and sanitation standards. I will maintain guest registers as prescribed by the Government of Assam and subject the premises to DTO inspection.
+                </label>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-4">
+            <button type="submit" id="prop-submit-btn" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i> Submit Homestay Application to DTO
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadDistricts() {
+        try {
+            const res = await fetch('/api/public/districts');
+            if (res.ok) {
+                const list = await res.json();
+                const sel = document.getElementById('prop-district');
+                list.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.id;
+                    opt.textContent = `${d.name} (${d.dto_office_name})`;
+                    sel.appendChild(opt);
+                });
+            }
+        } catch(e) {}
+    }
+    loadDistricts();
+
+    // Image Handling Logic (Manual Upload, Preset, URL)
+    let currentPropImageMode = 'upload';
+
+    function switchPropImageMode(mode) {
+        currentPropImageMode = mode;
+        const uploadPanel = document.getElementById('prop-image-panel-upload');
+        const presetPanel = document.getElementById('prop-image-panel-preset');
+        const urlPanel = document.getElementById('prop-image-panel-url');
+
+        const btnUpload = document.getElementById('prop-tab-btn-upload');
+        const btnPreset = document.getElementById('prop-tab-btn-preset');
+        const btnUrl = document.getElementById('prop-tab-btn-url');
+
+        const inactiveClass = "px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 flex items-center gap-1.5 transition";
+        const activeClass = "px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-700 text-white shadow-sm flex items-center gap-1.5 transition";
+
+        btnUpload.className = mode === 'upload' ? activeClass : inactiveClass;
+        btnPreset.className = mode === 'preset' ? activeClass : inactiveClass;
+        btnUrl.className = mode === 'url' ? activeClass : inactiveClass;
+
+        uploadPanel.classList.toggle('hidden', mode !== 'upload');
+        presetPanel.classList.toggle('hidden', mode !== 'preset');
+        urlPanel.classList.toggle('hidden', mode !== 'url');
+
+        if (mode === 'preset') {
+            onPropPresetSelected();
+        }
+    }
+
+    function updatePropPreview(url, sourceBadge, label) {
+        document.getElementById('prop-image-select').value = url;
+        const previewImg = document.getElementById('prop-live-preview');
+        previewImg.src = url;
+        const badge = document.getElementById('prop-preview-badge');
+        badge.textContent = sourceBadge;
+        badge.className = sourceBadge.includes('Uploaded')
+            ? "px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800"
+            : "px-2 py-0.5 rounded text-[11px] font-semibold bg-stone-200 text-stone-700";
+        document.getElementById('prop-preview-filename-overlay').textContent = label || url;
+    }
+
+    function onPropPresetSelected() {
+        const sel = document.getElementById('prop-preset-select');
+        updatePropPreview(sel.value, 'Official Preset', sel.options[sel.selectedIndex].text);
+    }
+
+    function applyPropCustomUrl() {
+        const url = document.getElementById('prop-url-input').value.trim();
+        if (url) {
+            updatePropPreview(url, 'Custom URL', url);
+        }
+    }
+
+    function clearPropUploadedImage() {
+        document.getElementById('prop-file-input').value = '';
+        document.getElementById('prop-upload-status').classList.add('hidden');
+        document.getElementById('prop-remove-uploaded-btn').classList.add('hidden');
+        const presetVal = document.getElementById('prop-preset-select').value;
+        updatePropPreview(presetVal, 'Default Preset', '/static/images/homestay_bamboo.jpg');
+    }
+
+    // Drag-and-drop & Manual Upload Listeners
+    const propFileInput = document.getElementById('prop-file-input');
+    const propDropzone = document.getElementById('prop-dropzone');
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        propDropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            propDropzone.classList.add('border-emerald-600', 'bg-emerald-50');
+        }, false);
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+        propDropzone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            propDropzone.classList.remove('border-emerald-600', 'bg-emerald-50');
+        }, false);
+    });
+    propDropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files && files.length > 0) {
+            handlePropFileUpload(files[0]);
+        }
+    });
+
+    propFileInput.addEventListener('change', function(e) {
+        if (this.files && this.files[0]) {
+            handlePropFileUpload(this.files[0]);
+        }
+    });
+
+    async function handlePropFileUpload(file) {
+        const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+        if (!validTypes.includes(file.type)) {
+            alert('Please select a valid image file (JPG, PNG, or WEBP).');
+            return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+            alert('File size exceeds 10MB limit. Please upload a smaller photo.');
+            return;
+        }
+
+        const statusBox = document.getElementById('prop-upload-status');
+        const statusText = document.getElementById('prop-upload-status-text');
+        const removeBtn = document.getElementById('prop-remove-uploaded-btn');
+
+        statusBox.classList.remove('hidden');
+        statusBox.className = "p-3 rounded-xl text-xs font-medium bg-emerald-50 border border-emerald-200 flex items-center justify-between text-emerald-900";
+        statusText.innerHTML = `<span class="flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin text-emerald-700"></i> Uploading <strong>${file.name}</strong> (${Math.round(file.size / 1024)} KB)...</span>`;
+        removeBtn.classList.add('hidden');
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('category', 'property_images');
+
+        try {
+            let res = await fetch('/api/property-owner/upload-image', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!res.ok) {
+                res = await fetch('/api/public/upload-image?category=property_images', {
+                    method: 'POST',
+                    body: formData
+                });
+            }
+
+            const data = await res.json();
+            if (res.ok && data.url) {
+                statusBox.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-100 border border-emerald-300 flex items-center justify-between text-emerald-950";
+                statusText.innerHTML = `<span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-700 text-sm"></i> Uploaded: <strong>${data.filename || file.name}</strong></span>`;
+                removeBtn.classList.remove('hidden');
+                updatePropPreview(data.url, 'Custom Photo Uploaded', data.filename || file.name);
+            } else {
+                throw new Error(data.detail || 'Upload failed');
+            }
+        } catch (err) {
+            statusBox.className = "p-3 rounded-xl text-xs font-semibold bg-red-100 border border-red-300 flex items-center justify-between text-red-950";
+            statusText.innerHTML = `<span class="flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-red-700"></i> ${err.message || 'Upload failed. Please try again.'}</span>`;
+            removeBtn.classList.remove('hidden');
+        }
+    }
+
+    document.getElementById('register-property-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const msgDiv = document.getElementById('prop-msg');
+        const btn = document.getElementById('prop-submit-btn');
+        msgDiv.className = 'hidden';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Transmitting to DTO...';
+
+        const payload = {
+            father_spouse_name: document.getElementById('owner-father').value.trim(),
+            identity_type: document.getElementById('owner-id-type').value,
+            identity_number: document.getElementById('owner-id-num').value.trim(),
+            property_name: document.getElementById('prop-name').value.trim(),
+            property_type: document.getElementById('prop-type').value,
+            district_id: parseInt(document.getElementById('prop-district').value),
+            pin_code: document.getElementById('prop-pin').value.trim(),
+            theme: document.getElementById('prop-theme').value,
+            address: document.getElementById('prop-address').value.trim(),
+            property_description: document.getElementById('prop-desc').value.trim(),
+            total_rooms: parseInt(document.getElementById('prop-rooms').value),
+            number_of_beds: parseInt(document.getElementById('prop-beds').value),
+            max_guest_capacity: parseInt(document.getElementById('prop-capacity').value),
+            price_per_night: parseInt(document.getElementById('prop-price').value),
+            facilities: document.getElementById('prop-facilities').value.trim(),
+            front_image_url: document.getElementById('prop-image-select').value
+        };
+
+        try {
+            const res = await fetch('/api/property-owner/properties', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                msgDiv.textContent = `Homestay application submitted successfully! Assigned provisional registration: ${data.registration_number}. Status: pending_dto.`;
+                msgDiv.className = 'p-4 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 block';
+                setTimeout(() => {
+                    window.location.href = '/property-owner/dashboard';
+                }, 1500);
+            } else {
+                msgDiv.textContent = data.detail || 'Failed to submit application.';
+                msgDiv.className = 'p-4 rounded-xl text-xs font-bold bg-red-100 text-red-900 border border-red-300 block';
+            }
+        } catch(e) {
+            msgDiv.textContent = 'Connection error. Please try again.';
+            msgDiv.className = 'p-4 rounded-xl text-xs font-bold bg-red-100 text-red-900 border border-red-300 block';
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Homestay Application to DTO';
+        }
+    });
+</script>
+{% endblock %}

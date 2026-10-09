@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}DTO Statutory Reports - Assam Tourism{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-stone-200 mb-8 gap-4">
+        <div>
+            <span class="text-xs font-bold text-emerald-800 uppercase tracking-widest">DTO Statutory Records</span>
+            <h1 class="text-3xl font-black text-stone-900">District Statutory Inspection Reports</h1>
+            <p class="text-xs text-stone-500 mt-1">Inspection logs, safety enforcement records, and licensing registries.</p>
+        </div>
+        <a href="/dto/dashboard" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-white rounded-lg text-xs font-bold">
+            <i class="fa-solid fa-arrow-left mr-1"></i> DTO Dashboard
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 text-xs text-stone-600">
+        Reports and enforcement analytics are summarized in the <a href="/dto/dashboard" class="text-emerald-700 font-bold underline">DTO Dashboard</a>.
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Guide Profile - Assam Tourism Act 2024{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-8">
+        <a href="/guide/dashboard" class="text-xs font-bold text-emerald-800 hover:underline flex items-center gap-1 mb-2">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <span class="text-xs font-bold text-sky-800 uppercase tracking-widest">Section 2.A - 2.C Profile</span>
+        <h1 class="text-3xl font-black text-stone-900">Certified Guide Credentials</h1>
+        <p class="text-xs text-stone-500 mt-1">Personal information, official registration, and linguistic specialization.</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-8 space-y-6">
+        <div id="guide-profile-content" class="space-y-6">
+            <div class="text-center py-6 text-xs text-stone-400">Loading guide credentials...</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadGuideProfile() {
+        try {
+            const res = await fetch('/api/guide/profile');
+            if (res.status === 401) {
+                window.location.href = '/auth/login';
+                return;
+            }
+            const data = await res.json();
+            const container = document.getElementById('guide-profile-content');
+
+            if (!data.has_profile) {
+                container.innerHTML = `
+                    <div class="p-6 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900">
+                        <h4 class="font-bold text-sm mb-1">Guide Profile Incomplete</h4>
+                        <p class="mb-3">You need to register your formal guide credentials with your District Tourism Office (DTO).</p>
+                        <a href="/guide/add-service" class="px-4 py-2 bg-amber-700 text-white rounded-lg font-bold">Register Profile Now</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const g = data.guide;
+            container.innerHTML = `
+                <div class="flex items-center gap-4 pb-6 border-b border-stone-200">
+                    <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-800 flex items-center justify-center text-2xl font-black">
+                        ${g.full_name.charAt(0)}
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-900">${g.full_name}</h3>
+                        <div class="text-xs text-stone-500 mt-0.5 font-mono">Assam Reg: ${g.registration_number || 'Pending DTO'}</div>
+                        <span class="inline-block mt-1 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase ${g.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                            ${g.status === 'approved' ? 'DTO Verified' : 'Under Statutory Review'}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div class="p-3 bg-stone-50 rounded-xl"><strong>Assam District:</strong> ${g.district_name || 'Assam'}</div>
+                    <div class="p-3 bg-stone-50 rounded-xl"><strong>Languages:</strong> ${g.languages}</div>
+                    <div class="p-3 bg-stone-50 rounded-xl"><strong>Specialization:</strong> ${g.specialization.toUpperCase()}</div>
+                    <div class="p-3 bg-stone-50 rounded-xl"><strong>Experience:</strong> ${g.experience_years} Years</div>
+                    <div class="p-3 bg-stone-50 rounded-xl sm:col-span-2"><strong>Areas Covered:</strong> ${g.areas_covered || 'State-wide'}</div>
+                </div>
+            `;
+        } catch(e) {
+            console.error(e);
+        }
+    }
+    loadGuideProfile();
+</script>
+{% endblock %}

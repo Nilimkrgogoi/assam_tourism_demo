@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+
+{% block title %}Tourist Dashboard - Awesome Assam{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-stone-200 mb-8 gap-4">
+        <div>
+            <span class="text-xs font-bold text-emerald-800 uppercase tracking-widest">Tourist Portal</span>
+            <h1 class="text-3xl font-black text-stone-900" id="dash-user-name">Welcome Back, Traveler</h1>
+            <p class="text-xs text-stone-500 mt-1">Manage your bookings, filed grievances, and verified trip reviews.</p>
+        </div>
+        <div class="flex gap-2.5">
+            <a href="/properties" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-magnifying-glass"></i> Explore Homestays
+            </a>
+            <a href="/guides" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+                <i class="fa-solid fa-compass"></i> Find Guides
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-bookings">0</div>
+                <div class="text-xs text-stone-500 font-medium">Total Bookings</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-grievances">0</div>
+                <div class="text-xs text-stone-500 font-medium">Grievances Filed</div>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xl font-bold">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <div>
+                <div class="text-2xl font-black text-stone-900" id="stat-notifs">0</div>
+                <div class="text-xs text-stone-500 font-medium">Notifications</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Section: Recent Bookings & Grievance Actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Col 1 & 2: Recent Bookings with Action Buttons (Review / Grievance) -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                <div class="flex justify-between items-center mb-5">
+                    <h3 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-receipt text-emerald-700"></i> Your Service Bookings
+                    </h3>
+                    <span class="text-xs text-stone-500">Service used / Completed</span>
+                </div>
+
+                <div id="bookings-list" class="space-y-4">
+                    <div class="text-center py-8 text-stone-400 text-xs">
+                        <i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Loading bookings...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Col 3: Grievance Status & Notifications -->
+        <div class="space-y-6">
+            <!-- Active Grievances Card -->
+            <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-amber-600"></i> Grievances Status
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <a href="/tourist/grievances#file-grievance-section" class="px-2 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded text-[10px] font-bold transition">
+                            + File
+                        </a>
+                        <a href="/tourist/grievances" class="text-[11px] font-bold text-emerald-700 hover:underline">View All</a>
+                    </div>
+                </div>
+
+                <div id="grievances-summary-list" class="space-y-3">
+                    <div class="text-xs text-stone-500">No active grievances filed.</div>
+                </div>
+            </div>
+
+            <!-- Notifications Feed -->
+            <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+                <h3 class="text-base font-bold text-stone-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-bell text-emerald-700"></i> Official Notifications
+                </h3>
+                <div id="notifs-list" class="space-y-3 text-xs">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: File Grievance on Booking -->
+<div id="grievance-modal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-lg w-full rounded-2xl p-6 shadow-2xl border border-stone-200">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
+            <div>
+                <span class="text-[11px] font-bold uppercase text-amber-700 tracking-wider">Statutory Complaint (Sec 8)</span>
+                <h3 class="text-lg font-bold text-stone-900" id="grv-modal-title">File Grievance Against Service</h3>
+            </div>
+            <button onclick="closeGrievanceModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 mb-4 space-y-1">
+            <div class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-route"></i> Automated Statutory Workflow:</div>
+            <div>1. Service provider identified</div>
+            <div>2. District & DTO jurisdiction identified</div>
+            <div>3. Case transmitted to District Tourism Officer for investigation</div>
+            <div>4. You will be notified immediately upon statutory decision</div>
+        </div>
+
+        <form id="grievance-form" class="space-y-4">
+            <input type="hidden" id="modal-booking-id" name="booking_id">
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Grievance Category</label>
+                <select id="modal-grv-category" required class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    <option value="Overcharging / Pricing Dispute">Overcharging / Pricing Dispute</option>
+                    <option value="Safety & Security Violation">Safety & Security Violation</option>
+                    <option value="Misrepresentation / Unregistered Amenity">Misrepresentation / Unregistered Amenity</option>
+                    <option value="Guide Conduct & License Non-Compliance">Guide Conduct & License Non-Compliance</option>
+                    <option value="Substandard Hygiene & Cleanliness">Substandard Hygiene & Cleanliness</option>
+                    <option value="Cancellation / Refund Refusal">Cancellation / Refund Refusal</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Detailed Grievance Description</label>
+                <textarea id="modal-grv-desc" rows="4" required placeholder="Describe what happened, including dates, names, or incident details..." class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeGrievanceModal()" class="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-lg">Cancel</button>
+                <button type="submit" id="modal-grv-submit" class="px-5 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg shadow transition">
+                    Submit to DTO
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Submit Review on Booking -->
+<div id="review-modal" class="fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-md w-full rounded-2xl p-6 shadow-2xl border border-stone-200">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-stone-100">
+            <h3 class="text-base font-bold text-stone-900" id="rev-modal-title">Leave Verified Review</h3>
+            <button onclick="closeReviewModal()" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <form id="review-form" class="space-y-4">
+            <input type="hidden" id="modal-rev-booking-id" name="booking_id">
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Star Rating (1 - 5)</label>
+                <select id="modal-rev-rating" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600">
+                    <option value="5">⭐⭐⭐⭐⭐ 5 - Exceptional Experience</option>
+                    <option value="4">⭐⭐⭐⭐ 4 - Very Good</option>
+                    <option value="3">⭐⭐⭐ 3 - Average</option>
+                    <option value="2">⭐⭐ 2 - Needs Improvement</option>
+                    <option value="1">⭐ 1 - Poor</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-stone-700 uppercase mb-1">Feedback & Comments</label>
+                <textarea id="modal-rev-comment" rows="3" required placeholder="Share your experience for other travelers..." class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-600"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeReviewModal()" class="px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100 rounded-lg">Cancel</button>
+                <button type="submit" id="modal-rev-submit" class="px-5 py-2 text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg shadow">
+                    Submit Review
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    async function loadTouristDashboard() {
+        try {
+            const res = await fetch('/api/tourist/dashboard');
+            if (res.status === 401) {
+                window.location.href = '/auth/login';
+                return;
+            }
+            const data = await res.json();
+
+            document.getElementById('dash-user-name').textContent = `Welcome, ${data.user.full_name}`;
+            document.getElementById('stat-bookings').textContent = data.stats.total_bookings;
+            document.getElementById('stat-grievances').textContent = data.stats.total_grievances;
+            document.getElementById('stat-notifs').textContent = data.stats.unread_notifications;
+
+            // Render Bookings List
+            const bookingsDiv = document.getElementById('bookings-list');
+            if (data.recent_bookings.length === 0) {
+                bookingsDiv.innerHTML = `
+                    <div class="p-6 text-center text-xs text-stone-500 bg-stone-50 rounded-xl">
+                        No bookings yet. <a href="/properties" class="text-emerald-700 font-bold underline">Explore Homestays</a> or <a href="/guides" class="text-emerald-700 font-bold underline">Guides</a> to book.
+                    </div>
+                `;
+            } else {
+                bookingsDiv.innerHTML = data.recent_bookings.map(b => `
+                    <div class="p-4 rounded-xl border border-stone-200 bg-stone-50/50 hover:bg-white hover:border-emerald-300 transition flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${b.booking_type === 'property' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">
+                                    ${b.booking_type === 'property' ? 'Homestay' : 'Tour Guide'}
+                                </span>
+                                <span class="font-mono text-xs text-stone-500">${b.booking_reference}</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-stone-900">${b.service_title}</h4>
+                            <div class="text-xs text-stone-500 mt-0.5">
+                                Provider: <strong class="text-stone-700">${b.provider_name}</strong> | Dates: ${b.start_date} to ${b.end_date}
+                            </div>
+                            <div class="text-xs font-bold text-emerald-800 mt-1">Total: ₹ ${b.total_amount.toLocaleString()}</div>
+                        </div>
+
+                        <!-- Action Buttons: Review & Grievance -->
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            ${!b.is_reviewed ? `
+                                <button onclick="openReviewModal(${b.id}, '${b.service_title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                    <i class="fa-solid fa-star text-amber-500"></i> Review
+                                </button>
+                            ` : `
+                                <span class="text-[11px] text-emerald-700 font-semibold px-2 py-1 bg-emerald-50 rounded">Reviewed ✓</span>
+                            `}
+
+                            <button onclick="openGrievanceModal(${b.id}, '${b.service_title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-800 border border-red-300 rounded-lg text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Grievance
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Grievances Summary
+            const grvDiv = document.getElementById('grievances-summary-list');
+            if (data.grievances.length === 0) {
+                grvDiv.innerHTML = '<div class="text-xs text-stone-400 py-2">No active grievances filed.</div>';
+            } else {
+                grvDiv.innerHTML = data.grievances.map(g => `
+                    <div class="p-3 rounded-lg border border-stone-200 bg-stone-50 text-xs space-y-1">
+                        <div class="flex justify-between items-center">
+                            <span class="font-mono font-bold text-amber-800">${g.grievance_number}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${g.status === 'resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${g.status}
+                            </span>
+                        </div>
+                        <div class="font-semibold text-stone-800 truncate">${g.category}</div>
+                        <div class="text-stone-500 text-[11px]">Provider: ${g.provider_name}</div>
+                        ${g.dto_decision ? `<div class="text-emerald-700 font-bold text-[11px]">DTO Decision: ${g.dto_decision.toUpperCase()}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            // Render Notifications
+            const notifsRes = await fetch('/api/tourist/notifications');
+            if (notifsRes.ok) {
+                const notifs = await notifsRes.json();
+                const nDiv = document.getElementById('notifs-list');
+                if (notifs.length === 0) {
+                    nDiv.innerHTML = '<div class="text-stone-400 py-2">No new notifications.</div>';
+                } else {
+                    nDiv.innerHTML = notifs.slice(0, 5).map(n => `
+                        <div class="p-2.5 rounded-lg border border-stone-100 bg-stone-50 text-xs">
+                            <div class="font-bold text-stone-800">${n.title}</div>
+                            <div class="text-stone-600 text-[11px] mt-0.5">${n.message}</div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+        } catch(e) {
+            console.error(e);
+        }
+    }
+    loadTouristDashboard();
+
+    // Grievance Modal Helpers
+    function openGrievanceModal(bookingId, title) {
+        document.getElementById('modal-booking-id').value = bookingId;
+        document.getElementById('grv-modal-title').textContent = `Grievance: ${title}`;
+        document.getElementById('grievance-modal').classList.remove('hidden');
+    }
+    function closeGrievanceModal() {
+        document.getElementById('grievance-modal').classList.add('hidden');
+    }
+
+    document.getElementById('grievance-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const bookingId = parseInt(document.getElementById('modal-booking-id').value);
+        const category = document.getElementById('modal-grv-category').value;
+        const description = document.getElementById('modal-grv-desc').value.trim();
+        const submitBtn = document.getElementById('modal-grv-submit');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting & Routing to DTO...';
+
+        try {
+            const res = await fetch('/api/grievances', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ booking_id: bookingId, category, description })
+            });
+            if (res.ok) {
+                alert('Grievance filed successfully! Automatic routing has assigned this to your District Tourism Officer.');
+                closeGrievanceModal();
+                loadTouristDashboard();
+            } else {
+                const err = await res.json();
+                alert(err.detail || 'Could not file grievance.');
+            }
+        } catch(e) {
+            alert('Failed to connect to server.');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit to DTO';
+        }
+    });
+
+    // Review Modal Helpers
+    function openReviewModal(bookingId, title) {
+        document.getElementById('modal-rev-booking-id').value = bookingId;
+        document.getElementById('rev-modal-title').textContent = `Review: ${title}`;
+        document.getElementById('review-modal').classList.remove('hidden');
+    }
+    function closeReviewModal() {
+        document.getElementById('review-modal').classList.add('hidden');
+    }
+
+    document.getElementById('review-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const bookingId = parseInt(document.getElementById('modal-rev-booking-id').value);
+        const rating = parseInt(document.getElementById('modal-rev-rating').value);
+        const comment = document.getElementById('modal-rev-comment').value.trim();
+        const submitBtn = document.getElementById('modal-rev-submit');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        try {
+            const res = await fetch('/api/reviews', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ booking_id: bookingId, rating, comment })
+            });
+            if (res.ok) {
+                alert('Thank you! Your verified review has been published.');
+                closeReviewModal();
+                loadTouristDashboard();
+            } else {
+                const err = await res.json();
+                alert(err.detail || 'Could not submit review.');
+            }
+        } catch(e) {
+            alert('Failed to connect.');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Review';
+        }
+    });
+</script>
+{% endblock %}
