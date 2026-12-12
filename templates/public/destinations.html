@@ -57,8 +57,8 @@
 
     <!-- Page Header & Circuit Badges -->
     <div class="text-center max-w-4xl mx-auto mb-8">
-        <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
-            <i class="fa-solid fa-map-location-dot"></i> <span data-i18n="dest_eyebrow">Assam Tourism Act 2024 • Official Territory Guide</span>
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded text-xs font-bold uppercase tracking-wider mb-2">
+            <i class="fa-solid fa-map-location-dot"></i> <span data-i18n="dest_eyebrow">Assam Tourism Act 2024 • Territory Guide</span>
         </div>
         <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-stone-900 tracking-tight" data-i18n="dest_title">
             Explore Assam Tourist Places Through The Map
@@ -104,7 +104,7 @@
                 </label>
                 <div class="relative">
                     <select id="district-select" class="w-full pl-3.5 pr-10 py-2.5 bg-white border border-stone-300 rounded-xl text-sm font-bold text-stone-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none cursor-pointer" style="color: #1c1917 !important; background-color: #ffffff !important;">
-                        <option value="" style="color: #1c1917 !important; background-color: #ffffff !important;" data-i18n="dest_opt_all_districts">🗺️ All Assam Districts (Show All Places)</option>
+                        <option value="" style="color: #1c1917 !important; background-color: #ffffff !important;" data-i18n="dest_opt_all_districts">All Assam Districts (Show All Places)</option>
                         <!-- Injected dynamically via script -->
                     </select>
                     <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-stone-500">
@@ -167,11 +167,11 @@
     <!-- Map & District Interactive Showcase Section -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-12 items-start">
         <!-- Interactive Map Container (8 Cols) -->
-        <div class="lg:col-span-8 bg-white p-3 rounded-3xl border border-stone-200 shadow-sm relative">
+        <div class="lg:col-span-8 bg-white p-3 rounded-xl border border-stone-200 shadow-sm relative">
             <div class="flex justify-between items-center px-3 py-2 mb-1">
                 <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="text-xs font-extrabold text-stone-800 uppercase tracking-wider">Live Interactive Assam Map</span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                    <span class="text-xs font-bold text-stone-800 uppercase tracking-wider">Interactive Assam Map</span>
                     <span class="text-[11px] text-stone-400 font-normal hidden sm:inline">(Click any marker to explore)</span>
                 </div>
                 <div class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md">
@@ -195,7 +195,7 @@
         </div>
 
         <!-- Selected District / Region Spotlight Panel (4 Cols) -->
-        <div class="lg:col-span-4 bg-white rounded-3xl border border-stone-200 shadow-sm p-6 flex flex-col justify-between" id="district-spotlight-panel">
+        <div class="lg:col-span-4 bg-white rounded-xl border border-stone-200 shadow-sm p-6 flex flex-col justify-between" id="district-spotlight-panel">
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full" id="spotlight-zone-badge">
@@ -218,7 +218,7 @@
                         <span id="spotlight-dto-title">Assam Tourism Development</span>
                     </div>
                     <div class="text-[11px] text-stone-500" id="spotlight-dto-desc">
-                        Official centralized administrative authority under Assam Tourism (Development and Registration) Act, 2024.
+                        District-level tourism coordination modeled on the Assam Tourism (Development and Registration) Act, 2024.
                     </div>
                 </div>
 
@@ -439,7 +439,7 @@
     // Populate Districts Dropdown
     function populateDistrictsDropdown(districts) {
         const select = document.getElementById('district-select');
-        select.innerHTML = '<option value="" style="color: #1c1917 !important; background-color: #ffffff !important;">🗺️ All Assam Districts (Show All Places)</option>';
+        select.innerHTML = '<option value="" style="color: #1c1917 !important; background-color: #ffffff !important;">All Assam Districts (Show All Places)</option>';
         districts.forEach(d => {
             const opt = document.createElement('option');
             opt.value = d.id;

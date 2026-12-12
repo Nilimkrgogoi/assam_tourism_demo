@@ -31,30 +31,42 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    description="Official centralized portal under the Assam Tourism (Development and Registration) Act, 2024.",
+    description="Demonstration tourism portal modeled on the Assam Tourism (Development and Registration) Act, 2024.",
     version="2.0.0",
     lifespan=lifespan
 )
 
-# CORS Middleware
+# HTTP Security Headers Middleware
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(self)"
+    return response
+
+# CORS Middleware (restricted to configured origins)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
-# Mount Static & Uploads Directories
+# Mount Static & Public Image Upload Directories (private document folders are intentionally not mounted)
 static_dir = BASE_DIR / "app" / "static"
 uploads_dir = BASE_DIR / "uploads"
 templates_dir = BASE_DIR / "templates"
 
 static_dir.mkdir(parents=True, exist_ok=True)
 uploads_dir.mkdir(parents=True, exist_ok=True)
+for public_cat in ("property_images", "guide_images", "event_images"):
+    (uploads_dir / public_cat).mkdir(parents=True, exist_ok=True)
+    app.mount(f"/uploads/{public_cat}", StaticFiles(directory=str(uploads_dir / public_cat)), name=f"uploads_{public_cat}")
 
 app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
-app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 
 # Setup Jinja2 Templates
 templates = Jinja2Templates(directory=str(templates_dir))
@@ -183,4 +195,4 @@ def admin_dashboard_page(request: Request):
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "portal": "Assam Tourism Official Portal", "act": "Assam Tourism Act 2024"}
+    return {"status": "ok", "portal": "Awesome Assam Tourism Demo Portal", "act": "Assam Tourism (Development and Registration) Act, 2024"}

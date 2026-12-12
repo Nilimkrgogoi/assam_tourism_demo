@@ -33,7 +33,7 @@ def get_dto_officer(db: Session, user: User) -> Officer:
             user_id=user.id,
             district_id=user.district_id or 15, # Default Golaghat
             designation="District Tourism Officer (DTO)",
-            office_phone=user.phone or "0361-2540900",
+            office_phone=user.phone or "+91-361-2547102",
             jurisdiction="Assam Tourism Statutory Jurisdiction"
         )
         db.add(officer)
@@ -130,6 +130,11 @@ def review_property(
     current_user: User = Depends(require_role(["dto", "admin"])),
     db: Session = Depends(get_db)
 ):
+    prop = db.query(Property).filter(Property.id == property_id).first()
+    if not prop:
+        raise HTTPException(status_code=404, detail="Property not found")
+    if current_user.role == "dto" and current_user.district_id and prop.district_id != current_user.district_id:
+        raise HTTPException(status_code=403, detail="Access denied: property belongs to another district jurisdiction.")
     return review_property_by_dto(db, property_id, action, rejection_reason)
 
 @router.get("/guide-requests", response_model=List[GuidePackageSchema])
@@ -153,6 +158,11 @@ def review_guide_package(
     current_user: User = Depends(require_role(["dto", "admin"])),
     db: Session = Depends(get_db)
 ):
+    pkg = db.query(GuidePackage).filter(GuidePackage.id == package_id).first()
+    if not pkg:
+        raise HTTPException(status_code=404, detail="Package not found")
+    if current_user.role == "dto" and current_user.district_id and pkg.district_id != current_user.district_id:
+        raise HTTPException(status_code=403, detail="Access denied: guide package belongs to another district jurisdiction.")
     return review_package_by_dto(db, package_id, action, rejection_reason)
 
 @router.get("/grievances", response_model=List[GrievanceSchema])
@@ -170,6 +180,11 @@ def investigate_grievance(
     current_user: User = Depends(require_role(["dto", "admin"])),
     db: Session = Depends(get_db)
 ):
+    grv = db.query(Grievance).filter(Grievance.id == grievance_id).first()
+    if not grv:
+        raise HTTPException(status_code=404, detail="Grievance record not found.")
+    if current_user.role == "dto" and current_user.district_id and grv.district_id != current_user.district_id:
+        raise HTTPException(status_code=403, detail="Access denied: grievance belongs to another district jurisdiction.")
     officer = get_dto_officer(db, current_user)
     return dto_investigate_and_decide(db, grievance_id, officer, data)
 

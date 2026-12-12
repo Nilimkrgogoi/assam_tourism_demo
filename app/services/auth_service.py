@@ -12,7 +12,7 @@ def get_user_by_email(db: Session, email: str) -> Optional[User]:
 
 def authenticate_user(db: Session, email: str, password: str) -> Optional[User]:
     user = get_user_by_email(db, email)
-    if not user:
+    if not user or not user.is_active:
         return None
     if not verify_password(password, user.hashed_password):
         return None
@@ -27,6 +27,13 @@ def register_user(db: Session, schema: UserRegisterSchema) -> User:
             detail="An account with this email address already exists."
         )
 
+    allowed_public_roles = {"tourist", "guide", "property_owner"}
+    if schema.role not in allowed_public_roles:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Public registration is restricted to tourist, guide, or property_owner roles."
+        )
+
     district_id = None
     # For tourists: district is strictly not assigned or required
     if schema.role != "tourist" and schema.district_code:
@@ -34,13 +41,13 @@ def register_user(db: Session, schema: UserRegisterSchema) -> User:
         if dist:
             district_id = dist.id
 
-    hashed_pw = get_password_hash(schema.password or "Assam@2024")
+    hashed_pw = get_password_hash(schema.password)
 
     new_user = User(
         email=email_clean,
         hashed_password=hashed_pw,
         full_name=schema.full_name.strip(),
-        phone=schema.phone,
+        phone=schema.phone.strip() if schema.phone else None,
         role=schema.role,
         district_id=district_id,
         is_active=True,
@@ -49,18 +56,6 @@ def register_user(db: Session, schema: UserRegisterSchema) -> User:
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
-
-    # If registering as DTO, automatically create an Officer profile
-    if new_user.role == "dto" and district_id:
-        officer = Officer(
-            user_id=new_user.id,
-            district_id=district_id,
-            designation="District Tourism Officer (DTO)",
-            office_phone=new_user.phone,
-            jurisdiction=f"District of {dist.name if dist else 'Assam'}"
-        )
-        db.add(officer)
-        db.commit()
 
     return new_user
 

@@ -243,7 +243,7 @@
                                     <i class="fa-solid fa-star text-amber-500"></i> Review
                                 </button>
                             ` : `
-                                <span class="text-[11px] text-emerald-700 font-semibold px-2 py-1 bg-emerald-50 rounded">Reviewed ✓</span>
+                                <span class="text-[11px] text-emerald-700 font-semibold px-2 py-1 bg-emerald-50 rounded inline-flex items-center gap-1"><i class="fa-solid fa-check"></i> Reviewed</span>
                             `}
 
                             <button onclick="openGrievanceModal(${b.id}, '${b.service_title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-800 border border-red-300 rounded-lg text-xs font-bold transition flex items-center gap-1">

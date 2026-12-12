@@ -16,34 +16,13 @@ def get_current_user(
     # Check Header Authorization Bearer first
     auth_token = token
 
-    # Check Cookie fallback
+    # Check HTTP-only Cookie fallback
     if not auth_token:
-        auth_token = request.cookies.get("access_token")
-        if auth_token and auth_token.startswith("Bearer "):
-            auth_token = auth_token.replace("Bearer ", "")
+        cookie_token = request.cookies.get("access_token")
+        if cookie_token:
+            auth_token = cookie_token.removeprefix("Bearer ").strip()
 
-    # Check query param fallback
     if not auth_token:
-        auth_token = request.query_params.get("token")
-
-    # If no token at all, check if user_id passed in query for quick testing
-    if not auth_token:
-        user_id_param = request.query_params.get("userId")
-        if user_id_param:
-            if user_id_param.isdigit():
-                return db.query(User).filter(User.id == int(user_id_param)).first()
-            # Demo mapping
-            demo_map = {
-                "usr_tourist_1": "tourist@example.com",
-                "usr_guide_1": "guide@example.com",
-                "usr_owner_1": "owner@example.com",
-                "usr_dto_glg": "dto.golaghat@assam.gov.in",
-                "usr_dto_maj": "dto.majuli@assam.gov.in",
-                "usr_dto_kmr": "dto.kamrup@assam.gov.in",
-            }
-            email = demo_map.get(user_id_param)
-            if email:
-                return db.query(User).filter(User.email == email).first()
         return None
 
     payload = decode_access_token(auth_token)
@@ -61,6 +40,9 @@ def get_current_user(
         user = db.query(User).filter(User.id == int(sub)).first()
     else:
         user = db.query(User).filter(User.email == str(sub)).first()
+
+    if user and not user.is_active:
+        return None
     return user
 
 def require_auth(user: Optional[User] = Depends(get_current_user)) -> User:

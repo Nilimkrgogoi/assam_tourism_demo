@@ -5,7 +5,7 @@ import bcrypt
 from app.core.config import settings
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    if not hashed_password:
+    if not hashed_password or not plain_password:
         return False
     if hashed_password.startswith("$2b$") or hashed_password.startswith("$2a$"):
         try:
@@ -15,8 +15,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
             )
         except Exception:
             return False
-    # Plaintext fallback for test strings
-    return plain_password == hashed_password
+    return False
 
 def get_password_hash(password: str) -> str:
     # Truncate to 72 bytes safely per bcrypt spec

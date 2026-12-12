@@ -1,14 +1,14 @@
-from pydantic import BaseModel, EmailStr
-from typing import Optional
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
+from typing import Optional, Literal
 from datetime import datetime
 
 class UserRegisterSchema(BaseModel):
-    full_name: str
+    full_name: str = Field(..., min_length=2, max_length=120)
     email: EmailStr
-    phone: Optional[str] = None
-    password: Optional[str] = "Assam@2024"
-    role: str = "tourist" # 'tourist', 'guide', 'property_owner', 'dto'
-    district_code: Optional[str] = None # Hidden/ignored for tourists, required for guide/owner
+    phone: Optional[str] = Field(None, max_length=24)
+    password: str = Field(..., min_length=6, max_length=72)
+    role: Literal["tourist", "guide", "property_owner"] = "tourist"
+    district_code: Optional[str] = None # Ignored for tourists, required for guide/owner
 
 class UserResponseSchema(BaseModel):
     id: int
@@ -21,5 +21,4 @@ class UserResponseSchema(BaseModel):
     is_verified: bool
     created_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

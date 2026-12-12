@@ -38,7 +38,7 @@ def list_all_districts(db: Session = Depends(get_db)):
 
 @router.get("/users", response_model=List[UserResponseSchema])
 def list_all_users(
-    current_user: User = Depends(require_role(["admin", "super_admin", "dto"])),
+    current_user: User = Depends(require_role(["admin", "super_admin"])),
     db: Session = Depends(get_db)
 ):
     return db.query(User).order_by(User.id.asc()).all()
@@ -209,7 +209,7 @@ def delete_user(
 
 @router.get("/system-stats")
 def get_system_stats(
-    current_user: User = Depends(require_role(["admin", "super_admin", "dto"])),
+    current_user: User = Depends(require_role(["admin", "super_admin"])),
     db: Session = Depends(get_db)
 ):
     return {
@@ -362,8 +362,9 @@ def get_database_tables(
     table_names = [r[0] for r in result.fetchall()]
     overview = []
     for tbl in table_names:
-        cnt = db.execute(text(f"SELECT COUNT(*) FROM {tbl}")).scalar()
-        col_res = db.execute(text(f"PRAGMA table_info({tbl})")).fetchall()
+        quoted_tbl = f'"{tbl.replace(chr(34), "")}"'
+        cnt = db.execute(text(f"SELECT COUNT(*) FROM {quoted_tbl}")).scalar()
+        col_res = db.execute(text(f"PRAGMA table_info({quoted_tbl})")).fetchall()
         cols = [c[1] for c in col_res]
         overview.append({
             "name": tbl,
@@ -386,17 +387,18 @@ def get_table_data(
     if table_name not in valid_tables:
         raise HTTPException(status_code=404, detail=f"Table '{table_name}' does not exist in database")
 
-    col_res = db.execute(text(f"PRAGMA table_info({table_name})")).fetchall()
+    quoted_tbl = f'"{table_name.replace(chr(34), "")}"'
+    col_res = db.execute(text(f"PRAGMA table_info({quoted_tbl})")).fetchall()
     columns = [c[1] for c in col_res]
-    total_count = db.execute(text(f"SELECT COUNT(*) FROM {table_name}")).scalar()
+    total_count = db.execute(text(f"SELECT COUNT(*) FROM {quoted_tbl}")).scalar()
 
-    query_str = f"SELECT * FROM {table_name}"
+    query_str = f"SELECT * FROM {quoted_tbl}"
     params: Dict[str, Any] = {"limit": limit, "offset": offset}
     
     if search and search.strip():
         text_cols = [c[1] for c in col_res if "char" in str(c[2]).lower() or "text" in str(c[2]).lower() or str(c[2]).lower() == ""]
         if text_cols:
-            clauses = [f"{col} LIKE :search" for col in text_cols]
+            clauses = [f'"{col.replace(chr(34), "")}" LIKE :search' for col in text_cols]
             query_str += " WHERE " + " OR ".join(clauses)
             params["search"] = f"%{search.strip()}%"
 

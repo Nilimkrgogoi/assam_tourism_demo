@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from sqlalchemy.orm import Session
 from typing import List, Optional
+from app.core.dependencies import require_role
+from app.models.user import User
 from app.utils.file_upload import save_uploaded_file_sync
 from app.database.session import get_db
 from app.models.district import District
@@ -99,7 +101,11 @@ def get_event_detail(event_id: int):
     return event
 
 @router.post("/upload-image")
-def upload_public_image(file: UploadFile = File(...), category: str = "guide_images"):
+def upload_public_image(
+    file: UploadFile = File(...),
+    category: str = "guide_images",
+    current_user: User = Depends(require_role(["guide", "property_owner", "dto", "admin", "super_admin"]))
+):
     if category not in ("guide_images", "property_images", "event_images"):
         category = "guide_images"
     try:
@@ -107,7 +113,7 @@ def upload_public_image(file: UploadFile = File(...), category: str = "guide_ima
         return {"url": url, "filename": file.filename}
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Image upload failed: {str(e)}")
+    except Exception:
+        raise HTTPException(status_code=500, detail="Image upload failed.")
 
 

@@ -15,10 +15,10 @@ def test_complete_grievance_workflow(client):
     }).json()
     tourist_headers = {"Authorization": f"Bearer {tourist_login['access_token']}"}
 
-    # 2. Get an existing booking for the tourist
+    # 2. Get an existing Golaghat booking for the tourist
     bookings = client.get("/api/bookings/my", headers=tourist_headers).json()
     assert len(bookings) > 0
-    booking = bookings[0]
+    booking = next((b for b in bookings if b["district_id"] == 15), bookings[0])
     booking_id = booking["id"]
 
     # 3. TOURIST FILES GRIEVANCE

@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Awesome Assam - Department of Tourism, Govt. of Assam{% endblock %}</title>
-    <link rel="icon" type="image/svg+xml" href="/static/images/Seal_of_Assam.svg">
+    <title>{% block title %}Awesome Assam - Assam Tourism Demo Portal{% endblock %}</title>
+    <link rel="icon" type="image/png" href="/static/images/gamusa_diamond_flower.png">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #0F5132;
@@ -22,7 +22,7 @@
         }
         html {
             font-size: var(--base-font-size);
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'DM Sans', sans-serif;
             scroll-behavior: smooth;
             color-scheme: light;
         }
@@ -63,17 +63,17 @@
 </head>
 <body class="bg-stone-50 text-stone-800 flex flex-col min-h-screen">
 
-    <!-- Top Gov Accessibility Bar -->
+    <!-- Top Demo Notice & Accessibility Bar -->
     <div class="bg-stone-900 text-stone-300 text-xs px-4 py-1.5 border-b border-stone-800">
         <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
             <div class="flex items-center gap-3">
-                <span class="inline-flex items-center gap-1 font-semibold text-emerald-400">
-                    <i class="fa-solid fa-landmark"></i> <span data-i18n="gov_assam">Government of Assam</span>
+                <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-400">
+                    <i class="fa-solid fa-compass"></i> <span data-i18n="gov_assam">Assam Tourism Demo Portal</span>
                 </span>
                 <span class="text-stone-600">|</span>
-                <span class="hidden sm:inline" data-i18n="dept_tourism">Department of Tourism</span>
+                <span class="hidden sm:inline" data-i18n="dept_tourism">Modeled on Assam Tourism Act 2024</span>
                 <span class="text-stone-600 hidden sm:inline">|</span>
-                <span class="hidden md:inline"><i class="fa-solid fa-phone text-emerald-400 mr-1"></i> <span data-i18n="helpline_bar">Helpline: 1800-345-3841</span></span>
+                <a href="https://assamtourism.gov.in/" target="_blank" rel="noopener noreferrer" class="hidden md:inline hover:text-emerald-300 transition"><i class="fa-solid fa-arrow-up-right-from-square text-emerald-400 mr-1"></i> <span data-i18n="helpline_bar">Official Govt. Portal: assamtourism.gov.in</span></a>
             </div>
             
             <div class="flex items-center gap-4">
@@ -101,15 +101,15 @@
     <header class="bg-white/95 backdrop-blur shadow-sm sticky top-0 z-50 border-b border-stone-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
             <!-- Brand Logo -->
-            <a href="/" class="flex items-center gap-3.5 group">
-                <img src="/static/images/Seal_of_Assam.svg" alt="Emblem of Assam" class="h-14 w-auto group-hover:scale-105 transition-transform drop-shadow-sm">
+            <a href="/" class="flex items-center gap-3 group">
+                <img src="/static/images/gamusa_diamond_flower.png" alt="Assam Cultural Motif" class="h-11 w-11 object-contain rounded-lg border border-stone-200 bg-stone-50 p-1">
                 <div class="border-l-2 border-emerald-800 pl-3">
-                    <div class="font-black text-xl tracking-tight text-emerald-950 flex items-center gap-1.5">
+                    <div class="font-bold text-lg sm:text-xl tracking-tight text-emerald-950 flex items-center gap-2">
                         <span data-i18n="brand_title">AWESOME ASSAM</span>
-                        <span class="text-xs font-bold uppercase tracking-widest px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded" data-i18n="brand_badge">Official</span>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-stone-100 text-stone-700 border border-stone-300 rounded" data-i18n="brand_badge">Demo</span>
                     </div>
                     <div class="text-xs text-stone-600 font-medium tracking-wide" data-i18n="portal_sub">
-                        Department of Tourism • Tourism Act 2024 Portal
+                        Tourism Act 2024 • Prototype Portal
                     </div>
                 </div>
             </a>
@@ -139,16 +139,32 @@
                 </a>
             </nav>
 
-            <!-- User Auth Controls -->
-            <div id="auth-nav-container" class="flex items-center gap-3">
-                <a href="/auth/login" class="px-4 py-2 text-sm font-semibold text-emerald-900 hover:text-emerald-700 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="btn_login">Login</span>
-                </a>
-                <a href="/auth/register" class="px-4 py-2 text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg shadow-sm hover:shadow transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-user-plus"></i> <span data-i18n="btn_register">Register</span>
-                </a>
+            <!-- User Auth Controls & Mobile Menu Toggle -->
+            <div class="flex items-center gap-2">
+                <div id="auth-nav-container" class="flex items-center gap-2 sm:gap-3">
+                    <a href="/auth/login" class="px-3 sm:px-4 py-2 text-sm font-semibold text-emerald-900 hover:text-emerald-700 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-to-bracket"></i> <span data-i18n="btn_login">Login</span>
+                    </a>
+                    <a href="/auth/register" class="px-3 sm:px-4 py-2 text-sm font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i> <span data-i18n="btn_register">Register</span>
+                    </a>
+                </div>
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="lg:hidden p-2 rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-100 transition">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
             </div>
         </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <nav id="mobile-nav-drawer" class="hidden lg:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1 text-sm font-semibold text-stone-700">
+            <a href="/" class="block px-3 py-2 rounded-lg hover:bg-stone-100"><i class="fa-solid fa-house text-emerald-600 w-5"></i> <span data-i18n="nav_home">Home</span></a>
+            <a href="/destinations" class="block px-3 py-2 rounded-lg hover:bg-stone-100"><i class="fa-solid fa-map-location-dot text-emerald-600 w-5"></i> <span data-i18n="nav_dest">Destinations</span></a>
+            <a href="/properties" class="block px-3 py-2 rounded-lg hover:bg-stone-100"><i class="fa-solid fa-hotel text-emerald-600 w-5"></i> <span data-i18n="nav_stays">Homestays</span></a>
+            <a href="/guides" class="block px-3 py-2 rounded-lg hover:bg-stone-100"><i class="fa-solid fa-compass text-emerald-600 w-5"></i> <span data-i18n="nav_guides">Guides</span></a>
+            <a href="/events" class="block px-3 py-2 rounded-lg hover:bg-stone-100"><i class="fa-solid fa-calendar-days text-emerald-600 w-5"></i> <span data-i18n="nav_events">Events</span></a>
+            <a href="/#districts-section" class="block px-3 py-2 rounded-lg hover:bg-stone-100"><i class="fa-solid fa-map text-emerald-600 w-5"></i> <span data-i18n="nav_districts">Districts</span></a>
+            <a href="/grievances" class="block px-3 py-2 rounded-lg hover:bg-amber-50 text-amber-800"><i class="fa-solid fa-scale-balanced text-amber-600 w-5"></i> <span data-i18n="nav_grievances">Grievances</span></a>
+        </nav>
     </header>
 
     <!-- Main Page Content -->
@@ -160,17 +176,17 @@
     <footer class="bg-stone-900 text-stone-300 pt-12 pb-6 border-t-4 border-emerald-700 mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-stone-800">
-                <!-- Col 1: Government -->
+                <!-- Col 1: Portal Disclaimer -->
                 <div class="space-y-4">
                     <div class="flex items-center gap-3">
-                        <img src="/static/images/Seal_of_Assam.svg" alt="Emblem" class="h-12 w-auto brightness-200">
+                        <img src="/static/images/gamusa_diamond_flower.png" alt="Assam Motif" class="h-11 w-11 object-contain rounded-lg bg-stone-800 p-1 border border-stone-700">
                         <div>
                             <div class="text-white font-bold text-base leading-tight" data-i18n="brand_title">Assam Tourism</div>
-                            <div class="text-xs text-stone-400" data-i18n="gov_assam">Govt. of Assam</div>
+                            <div class="text-xs text-stone-400" data-i18n="gov_assam">Demonstration Prototype</div>
                         </div>
                     </div>
                     <p class="text-xs text-stone-400 leading-relaxed" data-i18n="footer_desc">
-                        Official centralized digital portal under the Assam Tourism (Development and Registration) Act, 2024 for statutory verification, homestay onboarding, certified guide registration, and tourist protection.
+                        Independent demonstration portal modeled on the Assam Tourism (Development and Registration) Act, 2024. Not an official Government of Assam website.
                     </p>
                 </div>
 
@@ -198,26 +214,22 @@
                     </ul>
                 </div>
 
-                <!-- Col 4: Emergency Contacts -->
+                <!-- Col 4: Verified Official Contacts -->
                 <div>
-                    <h3 class="text-white font-bold text-sm tracking-wider uppercase mb-4 text-emerald-400" data-i18n="footer_support_title">Helplines & Support</h3>
+                    <h3 class="text-white font-bold text-sm tracking-wider uppercase mb-4 text-emerald-400" data-i18n="footer_support_title">Official References</h3>
                     <div class="space-y-2 text-xs text-stone-400">
-                        <div><strong class="text-white" data-i18n="footer_helpline">Tourism Helpline:</strong> 1800-345-3841</div>
+                        <div><strong class="text-white" data-i18n="footer_helpline">Directorate of Tourism:</strong> +91-361-2547102</div>
+                        <div><strong class="text-white" data-i18n="footer_forest">ATDC Office:</strong> +91-361-2633654</div>
                         <div><strong class="text-white" data-i18n="footer_police">Emergency Police:</strong> 112</div>
-                        <div><strong class="text-white" data-i18n="footer_forest">Forest & Wildlife:</strong> 1926</div>
-                        <div><strong class="text-white" data-i18n="footer_email">Email:</strong> feedback@assamtourism.gov.in</div>
-                        <div class="pt-2">
-                            <span class="inline-block px-2.5 py-1 bg-emerald-950 border border-emerald-700 text-emerald-300 rounded text-[11px] font-mono" data-i18n="footer_compliant">
-                                Assam Tourism Act 2024 Compliant
-                            </span>
-                        </div>
+                        <div><strong class="text-white" data-i18n="footer_email">Official Email:</strong> contactus@assamtourism.gov.in</div>
+                        <div><strong class="text-white">Official Site:</strong> <a href="https://assamtourism.gov.in/" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">assamtourism.gov.in</a></div>
                     </div>
                 </div>
             </div>
 
             <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-stone-500 gap-4">
                 <div data-i18n="footer_rights">
-                    © 2024–2026 Department of Tourism, Government of Assam. All Rights Reserved.
+                    Demonstration Project • Modeled on Assam Tourism (Development and Registration) Act, 2024 • Not affiliated with Govt. of Assam
                 </div>
                 <div class="flex gap-4">
                     <a href="#" class="hover:text-stone-300" data-i18n="footer_privacy">Privacy Policy</a>
@@ -230,6 +242,27 @@
 
     <!-- Universal Accessibility & Language Script -->
     <script>
+        // Global XSS-safe HTML escaping helper
+        window.escapeHtml = function(val) {
+            if (val === null || val === undefined) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        };
+
+        // Mobile Navigation Drawer Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+        if (mobileMenuBtn && mobileNavDrawer) {
+            mobileMenuBtn.addEventListener('click', () => {
+                const isHidden = mobileNavDrawer.classList.toggle('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+            });
+        }
+
         // Zoom Font-Size Management
         let currentZoom = parseInt(localStorage.getItem('assam_zoom') || '16');
         function applyZoom(size) {
@@ -246,12 +279,12 @@
         const i18n = {
             en: {
                 // Header, Brand & Navigation
-                gov_assam: "Government of Assam",
-                dept_tourism: "Department of Tourism",
-                portal_sub: "Department of Tourism • Tourism Act 2024 Portal",
-                helpline_bar: "Helpline: 1800-345-3841",
+                gov_assam: "Assam Tourism Demo Portal",
+                dept_tourism: "Modeled on Assam Tourism Act 2024",
+                portal_sub: "Tourism Act 2024 • Prototype Portal",
+                helpline_bar: "Official Govt. Portal: assamtourism.gov.in",
                 brand_title: "AWESOME ASSAM",
-                brand_badge: "Official",
+                brand_badge: "Demo",
                 nav_home: "Home",
                 nav_dest: "Destinations",
                 nav_stays: "Homestays",
@@ -343,7 +376,7 @@
                 grv_btn_login: "Tourist Portal Login",
 
                 // Footer
-                footer_desc: "Official centralized digital portal under the Assam Tourism (Development and Registration) Act, 2024 for statutory verification, homestay onboarding, certified guide registration, and tourist protection.",
+                footer_desc: "Independent demonstration portal modeled on the Assam Tourism (Development and Registration) Act, 2024. Not an official Government of Assam website.",
                 footer_services_title: "Portal Services",
                 footer_link_homestay: "Homestay Registration & Booking",
                 footer_link_guide: "Certified Guide Packages",
@@ -357,7 +390,7 @@
                 footer_forest: "Forest & Wildlife:",
                 footer_email: "Email:",
                 footer_compliant: "Assam Tourism Act 2024 Compliant",
-                footer_rights: "© 2024–2026 Department of Tourism, Government of Assam. All Rights Reserved.",
+                footer_rights: "Demonstration Project • Modeled on Assam Tourism (Development and Registration) Act, 2024 • Not affiliated with Govt. of Assam",
                 footer_privacy: "Privacy Policy",
                 footer_terms: "Terms of Service",
                 footer_rules: "Statutory Rules",
@@ -373,7 +406,7 @@
                 dest_lbl_zones: "Tourism Zones",
                 dest_sub_zones: "Upper, Central, Lower, Hills, Barak",
                 dest_filter_district: "Filter By District",
-                dest_opt_all_districts: "🗺️ All Assam Districts (Show All Places)",
+                dest_opt_all_districts: "All Assam Districts (Show All Places)",
                 dest_search_label: "Search Places, Monuments, or Wildlife",
                 dest_search_ph: "Search (e.g. Kaziranga, Rang Ghar, Panimur, Sualkuchi)...",
                 dest_btn_reset: "Reset Filter",
@@ -424,12 +457,12 @@
             },
             as: {
                 // Header, Brand & Navigation
-                gov_assam: "অসম চৰকাৰ",
-                dept_tourism: "পৰ্যটন বিভাগ",
-                portal_sub: "পৰ্যটন বিভাগ • অসম পৰ্যটন আইন ২০২৪ প’ৰ্টেল",
-                helpline_bar: "সহায়তা কেন্দ্ৰ: ১৮০০-৩৪৫-৩৮৪১",
+                gov_assam: "অসম পৰ্যটন ডেম’ প’ৰ্টেল",
+                dept_tourism: "অসম পৰ্যটন আইন ২০২৪ ৰ আৰ্হিত",
+                portal_sub: "অসম পৰ্যটন আইন ২০২৪ • ডেম’ প’ৰ্টেল",
+                helpline_bar: "চৰকাৰী প’ৰ্টেল: assamtourism.gov.in",
                 brand_title: "অসম পৰ্যটন",
-                brand_badge: "চৰকাৰী",
+                brand_badge: "ডেম’",
                 nav_home: "গৃহ",
                 nav_dest: "ভ্ৰমণস্থলী",
                 nav_stays: "হোমষ্টে’",
@@ -521,7 +554,7 @@
                 grv_btn_login: "পৰ্যটক প’ৰ্টেলত লগইন",
 
                 // Footer
-                footer_desc: "অসম পৰ্যটন (উন্নয়ন আৰু পঞ্জীয়ন) আইন, ২০২৪ ৰ অধীনত হোমষ্টে’ অনুমোদন, পৰ্যটন গাইড পঞ্জীয়ন আৰু সুৰক্ষাৰ চৰকাৰী ডিজিটেল প’ৰ্টেল।",
+                footer_desc: "অসম পৰ্যটন (উন্নয়ন আৰু পঞ্জীয়ন) আইন, ২০২৪ ৰ আৰ্হিত নিৰ্মিত এক স্বতন্ত্ৰ ডেম’ প’ৰ্টেল। ই অসম চৰকাৰৰ চৰকাৰী ৱেবছাইট নহয়।",
                 footer_services_title: "প’ৰ্টেল সেৱাসমূহ",
                 footer_link_homestay: "হোমষ্টে’ পঞ্জীয়ন আৰু বুকিং",
                 footer_link_guide: "প্ৰমাণিত গাইড সেৱা",
@@ -535,7 +568,7 @@
                 footer_forest: "বন আৰু বন্যপ্ৰাণী:",
                 footer_email: "ইমেইল:",
                 footer_compliant: "অসম পৰ্যটন আইন ২০২৪ অনুসৰি",
-                footer_rights: "© ২০২৪–২০২৬ পৰ্যটন বিভাগ, অসম চৰকাৰ। সৰ্বস্বত্ব সংৰক্ষিত।",
+                footer_rights: "ডেম’ প্ৰকল্প • অসম পৰ্যটন আইন, ২০২৪ ৰ আৰ্হিত • অসম চৰকাৰৰ সৈতে সংযুক্ত নহয়",
                 footer_privacy: "গোপনীয়তা নীতি",
                 footer_terms: "সেৱাৰ চৰ্তাৱলী",
                 footer_rules: "আইনী বিধিসমূহ",
@@ -551,7 +584,7 @@
                 dest_lbl_zones: "পৰ্যটন মণ্ডল",
                 dest_sub_zones: "উজনিত, মধ্য, নামনি, পাহাৰীয়া, বৰাক",
                 dest_filter_district: "জিলা অনুসৰি বাছক",
-                dest_opt_all_districts: "🗺️ সকলো অসম জিলা (সকলো স্থান দেখুৱাওক)",
+                dest_opt_all_districts: "সকলো অসম জিলা (সকলো স্থান দেখুৱাওক)",
                 dest_search_label: "স্থান, কীৰ্তিচিহ্ন বা বন্যপ্ৰাণী সন্ধান কৰক",
                 dest_search_ph: "সন্ধান কৰক (যেনে কাজিৰঙা, ৰংঘৰ, পানীমূৰ, শুৱালকুছি)...",
                 dest_btn_reset: "ফিল্টাৰ ৰিছেট কৰক",
@@ -661,9 +694,9 @@
 
                     container.innerHTML = `
                         <a href="${dashUrl}" class="px-3 py-1.5 text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-lg hover:bg-emerald-200 transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-user-circle"></i> ${u.full_name.split(' ')[0]} (${u.role.toUpperCase()})
+                            <i class="fa-solid fa-user-circle"></i> ${escapeHtml(u.full_name.split(' ')[0])} (${escapeHtml(u.role.toUpperCase())})
                         </a>
-                        <button onclick="handleLogout()" class="px-3 py-1.5 text-xs font-semibold text-stone-600 hover:text-red-700 transition">
+                        <button onclick="handleLogout()" title="Log out" class="px-3 py-1.5 text-xs font-semibold text-stone-600 hover:text-red-700 transition">
                             <i class="fa-solid fa-power-off"></i>
                         </button>
                     `;
